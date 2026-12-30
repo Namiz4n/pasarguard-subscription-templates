@@ -1,0 +1,304 @@
+/* DOM smoke tests for src/core.js + syntax check of every built template.
+ * Uses a minimal DOM stub (no jsdom dependency). Run: node tests/dom-smoke.js */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = path.join(__dirname, "..");
+let failures = 0;
+function check(name, cond, extra) {
+  console.log((cond ? "PASS " : "FAIL ") + name + (extra ? " — " + extra : ""));
+  if (!cond) failures++;
+}
+
+/* ---------- 1. syntax-check scripts inside all built templates ---------- */
+const slugs = fs.readdirSync(path.join(ROOT, "templates")).sort();
+check("10 templates built", slugs.length === 10, slugs.join(","));
+for (const slug of slugs) {
+  const html = fs.readFileSync(path.join(ROOT, "templates", slug, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  let ok = scripts.length === 4;
+  for (const s of scripts) { try { new vm.Script(s); } catch (e) { ok = false; } }
+  check(`syntax ${slug}`, ok, scripts.length + " script blocks");
+  check(`self-contained ${slug}`,
+    !/src="https?:|href="https?:\/\/[^"]*\.css|@import|url\(https?:/.test(html));
+  check(`jinja block ${slug}`, html.includes('id="pg-embedded-data"') &&
+    html.includes("tojson"));
+}
+
+/* ---------- 2. minimal DOM stub ---------- */
+class El {
+  constructor(tag) {
+    this.tagName = (tag || "div").toUpperCase();
+    this.children = []; this.style = {}; this.dataset = {};
+    this._text = ""; this._html = ""; this.hidden = false; this.value = "";
+    this.className = ""; this.clientWidth = 420;
+    this.parentElement = { clientWidth: 420 };
+    this.classList = {
+      _set: new Set(),
+      add(c) { this._set.add(c); }, remove(c) { this._set.delete(c); },
+      toggle(c, force) { force ? this._set.add(c) : this._set.delete(c); },
+      contains(c) { return this._set.has(c); }
+    };
+  }
+  set textContent(v) { this._text = String(v); }
+  get textContent() { return this._text; }
+  set innerHTML(v) { this._html = String(v); if (!v) this.children = []; }
+  get innerHTML() { return this._html; }
+  setAttribute(k, v) { this["attr_" + k] = v; }
+  getAttribute(k) { return this["attr_" + k] || null; }
+  appendChild(c) { this.children.push(c); return c; }
+  remove() {}
+  addEventListener(type, fn) {
+    (this._listeners = this._listeners || {})[type] =
+      (this._listeners[type] || []).concat(fn);
+  }
+  querySelector() { return new El("span"); }
+  querySelectorAll() { return []; }
+  focus() {} click() {} select() {}
+  getContext() {
+    const grad = { addColorStop() {} };
+    return new Proxy({}, { get: (t, p) =>
+      p === "createLinearGradient" ? () => grad :
+      p === "measureText" ? () => ({ width: 10 }) : () => {} });
+  }
+}
+
+function bootScenario({ search, embeddedText, fetchImpl }) {
+  const byId = {};
+  const documentStub = {
+    title: "",
+    documentElement: Object.assign(new El("html"),
+      { style: { setProperty() {} }, lang: "", dir: "" }),
+    body: Object.assign(new El("body"), { dataset: { activeTab: "home" } }),
+    getElementById(id) { return byId[id] || (byId[id] = new El("div")); },
+    createElement(tag) { return new El(tag); },
+    querySelectorAll() { return []; },
+    addEventListener() {}
+  };
+  documentStub.getElementById("pg-embedded-data").textContent = embeddedText || "";
+  documentStub.getElementById("configSearch").value = "";
+
+  const sandbox = {
+    console, URLSearchParams, URL, Intl, Date, Math, JSON, Promise,
+    setTimeout, clearTimeout, Blob: class {}, escape, unescape, atob, btoa,
+    document: documentStub,
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile" },
+    location: { search, protocol: "https:", pathname: "/sub/testtoken",
+                origin: "https://panel.example.com" },
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; },
+                    setItem(k, v) { this._m[k] = v; } },
+    getComputedStyle: () => ({ getPropertyValue: () => "" }),
+    fetch: fetchImpl,
+    DEFAULT_BRAND: { name: "TestBrand", subtitle: { fa: "اشتراک", en: "Sub" },
+                     logoUrl: "", supportUrl: "", accent: "" },
+    THEME_META: { slug: "test", modes: ["dark", "light"], defaultMode: "dark" }
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.isSecureContext = true;
+  sandbox.devicePixelRatio = 2;
+  sandbox.addEventListener = () => {};
+  sandbox.scrollTo = () => {};
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "src/qr.js"), "utf8"), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "src/assets.js"), "utf8"), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "src/core.js"), "utf8"), sandbox);
+  return byId;
+}
+const tick = () => new Promise(r => setTimeout(r, 30));
+
+(async () => {
+  /* ---------- 3. demo mode ---------- */
+  let els = bootScenario({ search: "?demo=1", fetchImpl: () => Promise.reject(new Error("no net")) });
+  check("demo username", els.usernameEl.textContent === "Namizan", els.usernameEl.textContent);
+  check("demo status fa", els.statusPill.textContent === "فعال", els.statusPill.textContent);
+  check("demo ring percent", /٪/.test(els.ringPercent.textContent), els.ringPercent.textContent);
+  check("demo configs rendered", els.configList.children.length === 6,
+        String(els.configList.children.length));
+  check("demo apps rendered (android filter)", els.appList.children.length >= 2,
+        String(els.appList.children.length));
+  check("demo sub url", els.subUrlInput.value.includes("demo-token"));
+  check("demo announce visible", els.announce.hidden === false);
+  check("demo chart visible", els.usageChart.hidden === false);
+  check("demo expiry jalali", /۱۴۰/.test(els.statExpiry.textContent), els.statExpiry.textContent);
+  check("demo note shown", els.noteBox.hidden === false &&
+        els.noteText.textContent.includes("تخفیف"), els.noteText.textContent);
+  check("demo details rows (+hwid/devices/interval/next-plan)",
+        els.detailsList.children.length === 10,
+        String(els.detailsList.children.length));
+  const detailHtml = els.detailsList.children.map(c => c.innerHTML).join(" ");
+  check("demo update interval row", detailHtml.includes("هر ۱۲ ساعت"), detailHtml);
+  check("demo hwid + devices rows",
+        detailHtml.includes("HWID") && detailHtml.includes("دستگاه‌های ثبت‌شده"));
+  check("demo next plan row", detailHtml.includes("پلن بعدی"));
+  check("demo formats section 8 formats",
+        els["sec-formats"].hidden === false &&
+        els.formatList.children.length === 8,
+        String(els.formatList.children.length));
+  const fmtRow = els.formatList.children[0];
+  check("demo format rows compact (icon+chevron, no inline buttons)",
+        fmtRow.className.includes("app-item") &&
+        fmtRow.innerHTML.includes("<svg") &&
+        fmtRow.innerHTML.includes("row-chevron") &&
+        !fmtRow.innerHTML.includes("format-actions") &&
+        fmtRow.getAttribute("role") === "button",
+        fmtRow.className + " " + fmtRow.innerHTML.slice(0, 120));
+  check("demo format icons are svg glyphs, not letters",
+        els.formatList.children.every(r => r.innerHTML.includes("<svg")));
+  fmtRow._listeners.click[0]();
+  check("format row tap opens detail sheet",
+        els.detailSheet.hidden === false &&
+        els.detailTitle.textContent === "Links" &&
+        els.detailSub.textContent.includes("/links"),
+        els.detailTitle.textContent + " | " + els.detailSub.textContent);
+  const fmtActs = els.detailActions.children;
+  check("format sheet actions copy/QR/download",
+        fmtActs.length === 3 &&
+        fmtActs[0].textContent === "کپی" &&
+        fmtActs[1].textContent === "QR" &&
+        fmtActs[2].textContent === "دانلود" &&
+        /\/links$/.test(fmtActs[2].href),
+        fmtActs.map(a => a.textContent + ":" + (a.href || "")).join(" "));
+  els.formatList.children[7]._listeners.keydown[0](
+    { key: "Enter", preventDefault() {} });
+  check("format row Enter opens sheet (Outline)",
+        els.detailTitle.textContent === "Outline" &&
+        /\/outline$/.test(els.detailActions.children[2].href),
+        els.detailTitle.textContent);
+  check("demo support complete url shown",
+        els.supportBtn.hidden === false &&
+        els.supportBtn.href.includes("t.me/example_support"));
+  check("demo details section visible", els["sec-details"].hidden === false);
+
+  /* ---------- 4. embedded Jinja data (rendered shape) + failing /info ---------- */
+  const embedded = "<!--\n-->" + JSON.stringify({
+    user: { username: "<script>alert(1)</script>", status: "UserStatus.limited",
+            used_traffic: 53687091200, data_limit: 53687091200,
+            expire: "2027-01-15 10:30:00+00:00",
+            subscription_url: "https://panel.example.com/sub/abc",
+            support_url: "https://t.me/support", online_at: null },
+    links: ["vless://uuid@de.example.com:443?security=tls#Berlin"],
+    apps: [{ name: "v2rayNG", platform: "android", description: "",
+             import_url: "v2rayng://install-config?url={url}",
+             download_url: "https://example.com/app", icon: "" }],
+    announce: "Hello \"world\" <b>test</b>", announce_url: "javascript:alert(1)"
+  }) + "<!--\n-->";
+  els = bootScenario({ search: "", embeddedText: embedded,
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("embedded username as text", els.usernameEl.textContent === "<script>alert(1)</script>");
+  check("embedded status enum parsed", els.statusPill.textContent === "اتمام حجم",
+        els.statusPill.textContent);
+  check("embedded announce as text", els.announceText.textContent.includes("<b>test</b>"));
+  check("embedded javascript: announce_url blocked", els.announceLink.hidden === true);
+  check("embedded configs", els.configList.children.length === 1);
+  check("embedded no error banner (data present)", els.errorBanner.hidden === true);
+  check("embedded support shown", els.supportBtn.hidden === false);
+
+  /* ---------- 5. endpoint-only mode ---------- */
+  const routes = {
+    "/sub/testtoken/info": { username: "api.user", status: "active",
+      used_traffic: 1073741824, data_limit: 10737418240,
+      expire: Math.floor(Date.now() / 1000) + 86400 * 10,
+      subscription_url: "https://panel.example.com/sub/testtoken",
+      announce: "", support_url: "" },
+    "/sub/testtoken/links": ["trojan://pw@fi.example.com:443#Helsinki",
+                             "ss://YWVz@se.example.com:8388#Stockholm"],
+    "/sub/testtoken/apps": { applications: [
+      { name: "Happ", platform: "android", import_url: "happ://add/{url}",
+        download_url: "https://example.com" }] },
+    "/sub/testtoken/usage": [
+      { date: "2026-12-27", used_traffic: 100000000 },
+      { date: "2026-12-28", used_traffic: 200000000 },
+      { date: "2026-12-29", used_traffic: 150000000 }]
+  };
+  els = bootScenario({ search: "", embeddedText: "<!-- {% if user %} -->{{ x|tojson }}<!-- {% endif %} -->",
+    fetchImpl: (url) => routes[url]
+      ? Promise.resolve({ ok: true, text: () => Promise.resolve(JSON.stringify(routes[url])) })
+      : Promise.reject(new Error("404")) });
+  await tick();
+  check("api username", els.usernameEl.textContent === "api.user", els.usernameEl.textContent);
+  check("api configs", els.configList.children.length === 2);
+  check("api apps merged with defaults", els.appList.children.length === 5,
+        String(els.appList.children.length));
+  check("api chart", els.usageChart.hidden === false);
+  check("api days left", /۱۰/.test(els.statDays.textContent), els.statDays.textContent);
+
+  /* ---------- 5b. panel with NO apps + unlimited/no-expiry user ---------- */
+  const embeddedEmpty = "<!--\n-->" + JSON.stringify({
+    user: { username: "free.user", status: "active", used_traffic: 17179869184,
+            data_limit: 0, expire: null,
+            subscription_url: "https://panel.example.com/sub/free" },
+    links: ["vless://uuid@de.example.com:443?security=tls#Germany"],
+    apps: [], announce: "", announce_url: ""
+  }) + "<!--\n-->";
+  els = bootScenario({ search: "", embeddedText: embeddedEmpty,
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("default apps shown when panel apps empty (android)",
+        els.appList.children.length === 5, String(els.appList.children.length));
+  check("default apps have embedded icons",
+        els.appList.children.some(li => li.innerHTML.includes("data:image/webp")));
+  check("unlimited ring", els.ringPercent.textContent === "∞", els.ringPercent.textContent);
+  check("no-expiry label", els.statExpiry.textContent === "بدون انقضا",
+        els.statExpiry.textContent);
+  check("usage card hidden without data", els.usageChart.hidden === true);
+  check("details hidden when panel gives no extra fields",
+        els["sec-details"].hidden === true && els.noteBox.hidden === true);
+
+  /* ---------- 5c. bare support, on_hold, empty announce, deadlines ---------- */
+  const embeddedHold = "<!--\n-->" + JSON.stringify({
+    user: { username: "hold.user", status: "on_hold", status_emoji: "⏸",
+            used_traffic: 0, data_limit: 10737418240, expire: null,
+            subscription_url: "https://panel.example.com/sub/hold",
+            support_url: "https://t.me/",
+            on_hold_timeout: "2027-02-01T00:00:00Z",
+            auto_delete_in_days: 7, hwid_limit: 2 },
+    links: [], apps: [], announce: "   ", announce_url: ""
+  }) + "<!--\n-->";
+  els = bootScenario({ search: "", embeddedText: embeddedHold,
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("bare t.me support hidden", els.supportBtn.hidden === true);
+  check("on_hold status + emoji", els.statusPill.textContent.includes("در انتظار فعال‌سازی") &&
+        els.statusPill.textContent.includes("⏸"), els.statusPill.textContent);
+  check("empty announce hidden", els.announce.hidden === true);
+  const holdHtml = els.detailsList.children.map(c => c.innerHTML).join(" ");
+  check("activation + auto-delete rows",
+        holdHtml.includes("مهلت فعال‌سازی") && holdHtml.includes("حذف خودکار"),
+        holdHtml);
+
+  /* ---------- 6. total failure -> error banner with retry ---------- */
+  els = bootScenario({ search: "", embeddedText: "",
+                       fetchImpl: () => Promise.reject(new Error("down")) });
+  await tick();
+  check("failure shows error banner", els.errorBanner.hidden === false);
+
+  /* ---------- 7. v4 navigation models ---------- */
+  const coreSrc = fs.readFileSync(path.join(ROOT, "src/core.js"), "utf8");
+  const tplSrc = fs.readFileSync(path.join(ROOT, "src/template.html"), "utf8");
+  check("nav modes map covers 10 themes",
+    ["scroll","segmented","detail","tabbar","spy","stack","textnav","accordion","sheet","pill"]
+      .every(m => coreSrc.includes('"' + m + '"')));
+  check("section nav + home actions + detail sheet in template",
+    tplSrc.includes("section-nav") && tplSrc.includes("home-actions") &&
+    tplSrc.includes("detailSheet") && tplSrc.includes("sheetBackdrop"));
+  check("detail/sheet/accordion handlers in core",
+    coreSrc.includes("openDetail") && coreSrc.includes("data-open-sheet") &&
+    coreSrc.includes("is-collapsed") && coreSrc.includes("IntersectionObserver"));
+  const liquidCss = fs.readFileSync(path.join(ROOT, "src/themes/liquid.css"), "utf8");
+  check("liquid is the floating tab bar theme",
+    liquidCss.includes(".tabbar{display:flex !important"));
+  for (const slug of slugs.filter(x => x !== "liquid")) {
+    const css = fs.readFileSync(path.join(ROOT, "src/themes", slug + ".css"), "utf8");
+    check(`no floating tab bar in ${slug}`,
+      !css.includes(".tabbar{display:flex !important"));
+  }
+  check("demo name Namizan, no brand subtitle default",
+    tplSrc.includes('subtitle: { fa: "", en: "" }') && coreSrc.includes('"Namizan"'));
+
+  console.log(failures === 0 ? "\nALL SMOKE TESTS PASSED" : "\n" + failures + " FAILURES");
+  process.exit(failures ? 1 : 0);
+})();
