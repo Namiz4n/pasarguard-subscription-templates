@@ -12,7 +12,7 @@ Sticky pill nav, deep indigo ring hero, horizontal snap cards.
 - Built-in app catalog with real icons and one-tap import (v2rayNG, Happ,
   Hiddify, sing-box, NekoBox, Streisand, FoXray, Shadowrocket, V2Box,
   v2rayN, NekoRay) grouped by platform; panel-defined apps take precedence.
-- Per-user note and subscription details (group, owner, created date,
+- Per-user note and subscription details (group, created date,
   traffic reset, device/IP limits) shown when the panel provides them.
 - Official PasarGuard logo embedded inline.
 - Preview without a panel: open `index.html?demo=1`.
