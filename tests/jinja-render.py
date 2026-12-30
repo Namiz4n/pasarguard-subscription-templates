@@ -56,7 +56,8 @@ def make_user(**over):
         hwid_limit=1,
         next_plan=types.SimpleNamespace(data_limit=1000, expire=30,
                                         add_remaining_traffic=True),
-        on_hold_timeout=None, auto_delete_in_days=None, ip=None,
+        on_hold_timeout=None, auto_delete_in_days=None,
+        ip="203.0.113.45", last_client="v2rayNG/1.10.11",
         # deliberately absent: groups, group, support_url, next_reset,
         # device_limit, ip_limit, registered_devices, status_emoji,
         # update_interval, sub_updated_at
@@ -116,10 +117,16 @@ def main():
                 if name == "full":
                     assert data["user"]["username"] == "EBi"
                     assert data["user"]["status"] == "active", data["user"]["status"]
-                    assert data["user"]["groups"] == ["Main", "User"]
+                    assert data["user"]["ip"] == "203.0.113.45"
+                    assert data["user"]["last_client"] == "v2rayNG/1.10.11"
+                    assert data["user"]["hwid_limit"] == 1
+                    assert "groups" not in data["user"]
                     assert data["user"]["next_plan"]["add_remaining_traffic"] is True
                     assert data["apps"][0]["platform"] == "android"
                     assert data["apps"][0]["recommended"] is True
+                if name == "minimal":
+                    assert data["user"]["hwid_limit"] is None
+                    assert data["user"]["ip"] == "203.0.113.45"
                 if name == "no-user":
                     assert data is None
                 print(f"PASS {slug} [{name}]")

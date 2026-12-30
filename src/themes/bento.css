@@ -65,7 +65,7 @@ body[data-active-tab] .grid section.card[data-tab-panel]{display:block}
   margin:14px 4px 18px;
 }
 .grid{display:flex; flex-direction:column; gap:30px}
-.hero{order:1} .details-card{order:2} .configs-card{order:3} .apps-card{order:4} .usage-card{order:5}
+.hero{order:1} .note-card{order:2}.notice-card{order:2} .configs-card{order:3} .apps-card{order:4} .usage-card{order:5}
 .announce{
   border-radius:18px; padding:13px 16px; margin-bottom:18px;
   background:color-mix(in srgb,var(--accent) 10%,var(--surface));
@@ -171,7 +171,7 @@ body[data-expiry="none"] .stat-days{display:none}
 .hint{font-size:13px; color:var(--muted); margin-top:11px}
 
 /* ---------- sections: large title + grouped list ---------- */
-.configs-card,.apps-card,.usage-card,.details-card,.formats-card{
+.configs-card,.apps-card,.usage-card,.note-card,.notice-card,.formats-card{
   background:transparent; border:0; box-shadow:none; padding:0;
 }
 .card-head{margin:0 4px 13px; align-items:baseline}

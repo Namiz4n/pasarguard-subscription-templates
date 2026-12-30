@@ -123,18 +123,36 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("demo announce visible", els.announce.hidden === false);
   check("demo chart visible", els.usageChart.hidden === false);
   check("demo expiry jalali", /۱۴۰/.test(els.statExpiry.textContent), els.statExpiry.textContent);
-  check("demo note shown", els.noteBox.hidden === false &&
+  check("demo note standalone card shown", els["sec-note"].hidden === false &&
         els.noteText.textContent.includes("تخفیف"), els.noteText.textContent);
-  check("demo details rows (+hwid/devices/interval/next-plan, no creator)",
-        els.detailsList.children.length === 9,
-        String(els.detailsList.children.length));
-  const detailHtml = els.detailsList.children.map(c => c.innerHTML).join(" ");
-  check("demo update interval row", detailHtml.includes("هر ۱۲ ساعت"), detailHtml);
-  check("demo hwid + devices rows",
-        detailHtml.includes("HWID") && detailHtml.includes("دستگاه‌های ثبت‌شده"));
-  check("demo next plan row", detailHtml.includes("پلن بعدی"));
-  check("demo no creator row in details",
-        !detailHtml.includes("سازنده") && !detailHtml.includes("Created by"));
+  check("demo no details section anywhere",
+        els["sec-details"] === undefined && els.detailsList === undefined);
+  check("demo auto-update under link hint",
+        els.autoUpdate.hidden === false &&
+        els.autoUpdate.textContent.includes("هر ۱۲ ساعت"),
+        els.autoUpdate.textContent);
+  check("demo last IP row", els.statIpRow.hidden === false &&
+        els.statIp.textContent === "203.0.113.45", els.statIp.textContent);
+  check("demo last client row (friendly UA)",
+        els.statClientRow.hidden === false &&
+        els.statClient.textContent === "v2rayNG 1.10.11",
+        els.statClient.textContent);
+  check("demo device capacity row (2 of 3)",
+        els.statDevicesRow.hidden === false &&
+        els.statDevices.textContent === "۲ از ۳ دستگاه",
+        els.statDevices.textContent);
+  const noticeHtml = els.noticeList.children.map(c => c.textContent).join(" ");
+  check("demo next plan notice card",
+        els["sec-notice"].hidden === false &&
+        noticeHtml.includes("پلن بعدی"), noticeHtml);
+  check("demo usage toggle day active + range total",
+        els.usageDayBtn.classList.contains("is-active") &&
+        els.usageNote.textContent.includes("مصرف این بازه"),
+        els.usageNote.textContent);
+  els.usageWeekBtn._listeners.click[0]();
+  check("demo usage toggle week switches",
+        els.usageWeekBtn.classList.contains("is-active") &&
+        els.usageChart.hidden === false);
   check("demo last connection relative (42 min ago)",
         els.statOnlineRow.hidden === false &&
         els.statOnline.textContent === "۴۲ دقیقه پیش",
@@ -176,7 +194,6 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("demo support complete url shown",
         els.supportBtn.hidden === false &&
         els.supportBtn.href.includes("t.me/example_support"));
-  check("demo details section visible", els["sec-details"].hidden === false);
 
   /* ---------- 4. embedded Jinja data (rendered shape) + failing /info ---------- */
   const embedded = "<!--\n-->" + JSON.stringify({
@@ -215,21 +232,28 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     "/sub/testtoken/apps": { applications: [
       { name: "Happ", platform: "android", import_url: "happ://add/{url}",
         download_url: "https://example.com" }] },
-    "/sub/testtoken/usage": [
-      { date: "2026-12-27", used_traffic: 100000000 },
-      { date: "2026-12-28", used_traffic: 200000000 },
-      { date: "2026-12-29", used_traffic: 150000000 }]
+    "/sub/testtoken/usage": { period: "hour",
+      start: "2026-12-29T00:00:00Z", end: "2026-12-30T00:00:00Z",
+      stats: { "1": [
+        { period_start: "2026-12-29T10:00:00Z", total_traffic: 100000000 },
+        { period_start: "2026-12-29T11:00:00Z", total_traffic: 200000000 }],
+               "2": [
+        { period_start: "2026-12-29T10:00:00Z", total_traffic: 50000000 },
+        { period_start: "2026-12-29T11:00:00Z", total_traffic: 150000000 }] } }
   };
   els = bootScenario({ search: "", embeddedText: "<!-- {% if user %} -->{{ x|tojson }}<!-- {% endif %} -->",
-    fetchImpl: (url) => routes[url]
-      ? Promise.resolve({ ok: true, text: () => Promise.resolve(JSON.stringify(routes[url])) })
+    fetchImpl: (url) => routes[url.split("?")[0]]
+      ? Promise.resolve({ ok: true, text: () => Promise.resolve(JSON.stringify(routes[url.split("?")[0]])) })
       : Promise.reject(new Error("404")) });
   await tick();
   check("api username", els.usernameEl.textContent === "api.user", els.usernameEl.textContent);
   check("api configs", els.configList.children.length === 2);
   check("api apps merged with defaults", els.appList.children.length === 5,
         String(els.appList.children.length));
-  check("api chart", els.usageChart.hidden === false);
+  check("api chart (panel stats shape summed across nodes)",
+        els.usageChart.hidden === false &&
+        els.usageNote.textContent.includes("مصرف این بازه"),
+        els.usageNote.textContent);
   check("api days left", /۱۰/.test(els.statDays.textContent), els.statDays.textContent);
 
   /* ---------- 5b. panel with NO apps + unlimited/no-expiry user ---------- */
@@ -251,8 +275,10 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("no-expiry label", els.statExpiry.textContent === "بدون انقضا",
         els.statExpiry.textContent);
   check("usage card hidden without data", els.usageChart.hidden === true);
-  check("details hidden when panel gives no extra fields",
-        els["sec-details"].hidden === true && els.noteBox.hidden === true);
+  check("note/notice/ip/client/devices hidden when panel gives nothing",
+        els["sec-note"].hidden === true && els["sec-notice"].hidden === true &&
+        els.statIpRow.hidden === true && els.statClientRow.hidden === true &&
+        els.statDevicesRow.hidden === true);
 
   /* ---------- 5c. bare support, on_hold, empty announce, deadlines ---------- */
   const embeddedHold = "<!--\n-->" + JSON.stringify({
@@ -271,10 +297,15 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("on_hold status + emoji", els.statusPill.textContent.includes("در انتظار فعال‌سازی") &&
         els.statusPill.textContent.includes("⏸"), els.statusPill.textContent);
   check("empty announce hidden", els.announce.hidden === true);
-  const holdHtml = els.detailsList.children.map(c => c.innerHTML).join(" ");
-  check("activation + auto-delete rows",
+  const holdHtml = els.noticeList.children.map(c => c.textContent).join(" ");
+  check("activation + auto-delete notices",
+        els["sec-notice"].hidden === false &&
         holdHtml.includes("مهلت فعال‌سازی") && holdHtml.includes("حذف خودکار"),
         holdHtml);
+  check("hwid limit without device count shows capacity",
+        els.statDevicesRow.hidden === false &&
+        els.statDevices.textContent === "۲ دستگاه",
+        els.statDevices.textContent);
 
   /* ---------- 5d. creator never shown; relative last connection ---------- */
   const relUser = (onlineMsAgo) => "<!--\n-->" + JSON.stringify({
@@ -289,9 +320,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   els = bootScenario({ search: "", embeddedText: relUser(2 * 36e5),
                        fetchImpl: () => Promise.reject(new Error("404")) });
   await tick();
-  check("creator-only details section hidden",
-        els["sec-details"].hidden === true &&
-        els.detailsList.children.length === 0);
+  check("creator never shown; no note/notice without data",
+        els["sec-note"].hidden === true && els["sec-notice"].hidden === true);
   check("last connection 2 hours ago (fa)",
         els.statOnline.textContent === "۲ ساعت پیش", els.statOnline.textContent);
   const yNoon = new Date(); yNoon.setDate(yNoon.getDate() - 1);
@@ -316,6 +346,30 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   await tick();
   check("last connection online state kept",
         els.statOnline.textContent === "آنلاین", els.statOnline.textContent);
+
+  /* ---------- 5e. last IP/client/capacity defensive fields ---------- */
+  const embeddedClient = "<!--\n-->" + JSON.stringify({
+    user: { username: "cli.user", status: "active", used_traffic: 1,
+            data_limit: 0, expire: null, ip: "198.51.100.7",
+            hwid_limit: 0,
+            updates: [{ user_agent: "Happ/2.5.1 (iOS)", ip: "198.51.100.7" }],
+            subscription_url: "https://panel.example.com/sub/cli" },
+    links: [], apps: [], announce: "", announce_url: ""
+  }) + "<!--\n-->";
+  els = bootScenario({ search: "", embeddedText: embeddedClient,
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("last IP from panel ip field",
+        els.statIpRow.hidden === false &&
+        els.statIp.textContent === "198.51.100.7", els.statIp.textContent);
+  check("last client from client-update user_agent",
+        els.statClientRow.hidden === false &&
+        els.statClient.textContent === "Happ 2.5.1",
+        els.statClient.textContent);
+  check("hwid_limit 0 shows unlimited capacity",
+        els.statDevicesRow.hidden === false &&
+        els.statDevices.textContent === "نامحدود",
+        els.statDevices.textContent);
 
   /* ---------- 6. total failure -> error banner with retry ---------- */
   els = bootScenario({ search: "", embeddedText: "",
@@ -343,6 +397,13 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     check(`no floating tab bar in ${slug}`,
       !css.includes(".tabbar{display:flex !important"));
   }
+  check("no details section in template/core",
+    !tplSrc.includes("sec-details") && !tplSrc.includes("جزئیات اشتراک") &&
+    !coreSrc.includes("renderDetails") && tplSrc.includes("sec-note") &&
+    tplSrc.includes("sec-notice"));
+  check("last connection/ip/client/devices grouped in home card",
+    /stat-expiry[\s\S]*?stat-online[\s\S]*?stat-ip[\s\S]*?stat-client[\s\S]*?stat-devices/.test(tplSrc) &&
+    tplSrc.includes("usageDayBtn") && tplSrc.includes("usageWeekBtn"));
   check("last connection grouped right under expiry, shown once",
     /stat-expiry[\s\S]*?<\/div>\s*<div class="stat stat-wide stat-online"/.test(tplSrc) &&
     !tplSrc.includes("onlineLine") && !coreSrc.includes("onlineLine") &&

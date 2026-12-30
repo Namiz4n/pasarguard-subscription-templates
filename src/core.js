@@ -25,8 +25,8 @@
       subLink: "لینک اشتراک", copy: "کپی", copied: "کپی شد ✓",
       copyFailed: "کپی انجام نشد؛ دستی کپی کنید.",
       subHint: "این لینک را در برنامهٔ خود وارد کنید تا همهٔ سرورها به‌صورت خودکار به‌روز شوند.",
-      usageTitle: "مصرف اخیر", usageEmpty: "دادهٔ مصرف روزانه در دسترس نیست.",
-      usageLastDays: "روز اخیر", appsTitle: "برنامه‌ها",
+      usageTitle: "نمودار مصرف", usageEmpty: "دادهٔ مصرف در دسترس نیست.",
+      rangeDay: "روز", rangeWeek: "هفته", usageRangeTotal: "مصرف این بازه: {v}", appsTitle: "برنامه‌ها",
       appsEmpty: "برنامه‌ای برای این سیستم‌عامل نیست.",
       configsTitle: "سرورها", configsEmpty: "سروری یافت نشد.",
       searchPlaceholder: "جستجو در سرورها…", importApp: "افزودن اشتراک",
@@ -47,28 +47,21 @@
       loadError: "دریافت اطلاعات اشتراک ممکن نشد. اتصال خود را بررسی و دوباره تلاش کنید.",
       demoNote: "حالت نمایشی", lastOnline: "آخرین اتصال",
       serversCount: "سرور", ofTotal: "از", percentRemaining: "درصد حجم باقی مانده است",
-      chartLabel: "نمودار مصرف روزانه", appsCount: "برنامه",
-      detailsTitle: "جزئیات اشتراک", noteLabel: "یادداشت",
-      groupLabel: "گروه",
+      chartLabel: "نمودار مصرف", appsCount: "برنامه",
+      noteLabel: "یادداشت", lastIp: "آخرین IP",
+      deviceCapacity: "ظرفیت مجاز دستگاه", lastClient: "آخرین کلاینت",
       relMinute: "{n} دقیقه پیش", relHour: "{n} ساعت پیش",
       relYesterday: "دیروز", relDays: "{n} روز پیش", relWeeks: "{n} هفته پیش",
-      createdLabel: "تاریخ ساخت", resetLabel: "ریست حجم",
-      nextResetLabel: "ریست بعدی", deviceLimitLabel: "محدودیت دستگاه",
-      ipLimitLabel: "محدودیت IP", subUpdatedLabel: "آخرین به‌روزرسانی اشتراک",
       onlineNow: "آنلاین", deviceUnit: "دستگاه",
       formatsTitle: "فرمت‌های اشتراک", downloadFormat: "دانلود",
       tutorial: "آموزش", recommended: "پیشنهادی",
       updateIntervalLabel: "به‌روزرسانی خودکار",
       everyHours: "هر {n} ساعت", everyHour: "هر ساعت",
-      hwidLimitLabel: "محدودیت دستگاه (HWID)",
-      devicesLabel: "دستگاه‌های ثبت‌شده",
       nextPlanLabel: "پلن بعدی", activationLabel: "مهلت فعال‌سازی",
       autoDeleteLabel: "حذف خودکار", autoDeleteDays: "{n} روز پس از انقضا",
       nextPlanTraffic: "حجم {v}", nextPlanDays: "{n} روز",
       nextPlanAddRemaining: "حجم باقی‌مانده اضافه می‌شود",
-      preferredFormat: "فرمت پیشنهادی",
-      reset_day: "روزانه", reset_week: "هفتگی", reset_month: "ماهانه",
-      reset_year: "سالانه"
+      preferredFormat: "فرمت پیشنهادی"
     },
     en: {
       support: "Support", refresh: "Refresh", retry: "Retry",
@@ -78,8 +71,8 @@
       subLink: "Subscription link", copy: "Copy", copied: "Copied ✓",
       copyFailed: "Copy failed; please copy manually.",
       subHint: "Import this link into your app so every server stays up to date automatically.",
-      usageTitle: "Recent usage", usageEmpty: "Daily usage data is not available.",
-      usageLastDays: "recent days", appsTitle: "Apps",
+      usageTitle: "Usage chart", usageEmpty: "Usage data is not available.",
+      rangeDay: "Day", rangeWeek: "Week", usageRangeTotal: "Usage in this range: {v}", appsTitle: "Apps",
       appsEmpty: "No apps for this platform.",
       configsTitle: "Servers", configsEmpty: "No servers found.",
       searchPlaceholder: "Search servers…", importApp: "Add subscription",
@@ -100,30 +93,23 @@
       loadError: "Could not load subscription info. Check your connection and try again.",
       demoNote: "Demo mode", lastOnline: "Last online",
       serversCount: "servers", ofTotal: "of", percentRemaining: "percent of data remaining",
-      chartLabel: "Daily usage chart", appsCount: "apps",
-      detailsTitle: "Subscription details", noteLabel: "Note",
-      groupLabel: "Group",
+      chartLabel: "Usage chart", appsCount: "apps",
+      noteLabel: "Note", lastIp: "Last IP",
+      deviceCapacity: "Device capacity", lastClient: "Last client",
       relMinute: "{n} min ago", relMinutes: "{n} minutes ago",
       relHour: "{n} hour ago", relHours: "{n} hours ago",
       relYesterday: "Yesterday", relDays: "{n} days ago",
       relWeeks: "{n} weeks ago",
-      createdLabel: "Created", resetLabel: "Traffic reset",
-      nextResetLabel: "Next reset", deviceLimitLabel: "Device limit",
-      ipLimitLabel: "IP limit", subUpdatedLabel: "Subscription updated",
       onlineNow: "Online now", deviceUnit: "devices",
       formatsTitle: "Subscription formats", downloadFormat: "Download",
       tutorial: "Tutorial", recommended: "Recommended",
       updateIntervalLabel: "Auto-update",
       everyHours: "Every {n} hours", everyHour: "Every hour",
-      hwidLimitLabel: "Device limit (HWID)",
-      devicesLabel: "Registered devices",
       nextPlanLabel: "Next plan", activationLabel: "Activation deadline",
       autoDeleteLabel: "Auto-delete", autoDeleteDays: "{n} days after expiry",
       nextPlanTraffic: "{v} data", nextPlanDays: "{n} days",
       nextPlanAddRemaining: "remaining traffic carries over",
-      preferredFormat: "Preferred format",
-      reset_day: "Daily", reset_week: "Weekly", reset_month: "Monthly",
-      reset_year: "Yearly"
+      preferredFormat: "Preferred format"
     }
   };
   var PLATFORM_LABELS = {
@@ -223,14 +209,15 @@
     username: "", status: "unknown", used: null, limit: null,
     expire: null, onlineAt: null, subUrl: "", announce: "",
     announceUrl: "", supportUrl: "", links: [], apps: [], usage: [],
-    note: "", groups: [], createdAt: null,
-    resetStrategy: "", nextReset: null, deviceLimit: null,
-    ipLimit: null, subUpdatedAt: null, statusEmoji: "",
+    note: "", lastIp: "", lastClient: "", statusEmoji: "",
     profileTitle: "", updateInterval: null, hwidLimit: null,
+    hwidLimitSet: false,
     deviceCount: null, nextPlan: null, activationDeadline: null,
     autoDelete: null, formatsEnabled: null
   };
   var panelAppsLoaded = false;
+  var usageRange = "day";            // "day" = hourly 24h, "week" = daily 7d
+  var usageCache = {};               // range -> points (panel /usage)
   /* Each theme has its own navigation model (v4):
      scroll = single page (bento), segmented = top tabs (aurora),
      detail = list rows open detail sheets (midnight),
@@ -413,6 +400,36 @@
     });
   }
 
+  /* Turn a raw User-Agent into a friendly app name (+ version).
+     Panel does not expose last client in /info yet; this wires the
+     row defensively for when/if it does (client updates store
+     user_agent server-side). */
+  function friendlyClient(raw) {
+    var ua = String(raw || "").trim();
+    if (!ua) return "";
+    var known = [
+      [/v2rayng/i, "v2rayNG"], [/v2rayn/i, "v2rayN"], [/happ/i, "Happ"],
+      [/hiddify/i, "Hiddify"], [/streisand/i, "Streisand"],
+      [/shadowrocket/i, "Shadowrocket"], [/foxray/i, "FoXray"],
+      [/nekobox/i, "NekoBox"], [/nekoray/i, "NekoRay"],
+      [/sing-box|sfa|sfi|sfm/i, "sing-box"], [/v2box/i, "V2Box"],
+      [/onexray/i, "OneXray"], [/karing/i, "Karing"],
+      [/clash[\s_-]?verge/i, "Clash Verge"],
+      [/clash[\s_-]?meta|mihomo/i, "Clash Meta"], [/clash/i, "Clash"],
+      [/flclash/i, "FlClash"], [/stash/i, "Stash"], [/surge/i, "Surge"],
+      [/quantumult/i, "Quantumult X"], [/loon/i, "Loon"],
+      [/outline/i, "Outline"], [/wireguard/i, "WireGuard"],
+      [/throne/i, "Throne"], [/husi/i, "Husi"], [/exclave/i, "Exclave"]
+    ];
+    var name = "";
+    for (var i = 0; i < known.length; i++)
+      if (known[i][0].test(ua)) { name = known[i][1]; break; }
+    var ver = /(?:^|[\s/(_-])v?(\d+\.\d+(?:\.\d+)?)/.exec(ua);
+    if (name) return ver ? name + " " + ver[1] : name;
+    var first = ua.split(/[\s/(]/)[0].trim();
+    return first.length > 28 ? first.slice(0, 28) + "…" : first;
+  }
+
   /* ---------------- normalization (defensive) ---------------- */
   function normalizeStatus(raw) {
     var s = String(raw || "").toLowerCase();
@@ -459,40 +476,38 @@
     var interval = toNumber(pick(u, ["update_interval", "updateInterval",
       "update_interval_hours", "profile_update_interval", "auto_update_hours"]));
     if (interval !== null && interval > 0) state.updateInterval = interval;
-    /* --- every extra user field the panel may provide --- */
+    /* --- extra user fields the panel may provide --- */
     var note = pick(u, ["note", "notes", "comment", "description", "remark"]);
     if (note !== undefined) state.note = String(note).trim();
-    var groups = [];
-    var rawGroups = pick(u, ["groups", "group_names"]);
-    if (Array.isArray(rawGroups)) rawGroups.forEach(function (g) {
-      var name = (g && typeof g === "object")
-        ? pick(g, ["name", "title"]) : g;
-      if (name) groups.push(String(name));
-    });
-    var singleGroup = pick(u, ["group", "group_name"]);
-    if (singleGroup && typeof singleGroup === "object")
-      singleGroup = pick(singleGroup, ["name", "title"]);
-    if (singleGroup && groups.indexOf(String(singleGroup)) === -1)
-      groups.push(String(singleGroup));
-    if (groups.length) state.groups = groups;
-    /* creator/admin name is intentionally never shown */
-    var created = parseDate(pick(u, ["created_at", "create_date", "created", "joined_at"]));
-    if (created) state.createdAt = created;
-    var strategy = pick(u, ["data_limit_reset_strategy", "reset_strategy",
-      "traffic_reset_strategy", "reset_period"]);
-    if (strategy !== undefined)
-      state.resetStrategy = String(strategy).toLowerCase().split(".").pop();
-    var nextReset = parseDate(pick(u, ["next_reset", "next_reset_at",
-      "reset_at", "traffic_reset_at", "next_traffic_reset"]));
-    if (nextReset) state.nextReset = nextReset;
-    var deviceLimit = toNumber(pick(u, ["device_limit", "devices_limit",
-      "max_devices", "device_count_limit"]));
-    if (deviceLimit !== null) state.deviceLimit = deviceLimit > 0 ? deviceLimit : null;
-    var hwidLimit = toNumber(pick(u, ["hwid_limit", "hwidLimit",
-      "max_hwid", "hwid_device_limit"]));
-    if (hwidLimit !== null) state.hwidLimit = hwidLimit > 0 ? hwidLimit : null;
-    var deviceCount = toNumber(pick(u, ["registered_devices", "device_count",
-      "devices", "hwid_count", "registered_device_count"]));
+    /* PasarGuard SubscriptionUserResponse.ip = last connection IP */
+    var ip = pick(u, ["ip", "last_ip", "lastIp", "online_ip", "last_online_ip"]);
+    if (ip && /^(\d{1,3}\.){3}\d{1,3}$/.test(String(ip).trim()) ||
+        ip && /^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(String(ip).trim()))
+      state.lastIp = String(ip).trim();
+    if (Object.prototype.hasOwnProperty.call(u, "hwid_limit") ||
+        Object.prototype.hasOwnProperty.call(u, "hwidLimit")) {
+      var hwidRaw = ("hwid_limit" in u) ? u.hwid_limit : u.hwidLimit;
+      if (hwidRaw !== null && hwidRaw !== undefined && hwidRaw !== "") {
+        var hwidLimit = toNumber(hwidRaw);
+        if (hwidLimit !== null) {
+          state.hwidLimitSet = true;   // 0 = explicitly unlimited
+          state.hwidLimit = hwidLimit > 0 ? hwidLimit : null;
+        }
+      }
+    }
+    var clientRaw = pick(u, ["last_client", "lastClient", "client",
+      "user_agent", "last_user_agent", "sub_user_agent", "client_name"]);
+    if (!clientRaw) {
+      var upd = pick(u, ["last_update", "client_update", "sub_update",
+        "last_client_update", "subscription_update"]);
+      if (Array.isArray(upd)) upd = upd[0];
+      if (!upd && Array.isArray(u.updates)) upd = u.updates[0];
+      if (upd && typeof upd === "object")
+        clientRaw = pick(upd, ["user_agent", "client", "name", "app"]);
+    }
+    if (clientRaw) state.lastClient = friendlyClient(String(clientRaw));
+    var deviceCount = toNumber(pick(u, ["registered_devices", "hwid_count",
+      "device_count", "devices", "registered_device_count"]));
     if (deviceCount !== null && deviceCount >= 0) state.deviceCount = deviceCount;
     var nextPlan = pick(u, ["next_plan", "nextPlan", "next_package"]);
     if (nextPlan !== undefined && nextPlan !== null && nextPlan !== "")
@@ -509,12 +524,6 @@
         : (adNum !== null && adNum > 0 ? { days: adNum } : state.autoDelete);
     }
     normalizeFormatsEnabled(u);
-    var ipLimit = toNumber(pick(u, ["ip_limit", "max_ips", "ip_count_limit",
-      "online_ip_limit"]));
-    if (ipLimit !== null) state.ipLimit = ipLimit > 0 ? ipLimit : null;
-    var subUpdated = parseDate(pick(u, ["sub_updated_at", "subscription_updated_at",
-      "updated_at", "last_sub_update"]));
-    if (subUpdated) state.subUpdatedAt = subUpdated;
   }
   function normalizeFormatsEnabled(obj) {
     if (!obj || typeof obj !== "object") return;
@@ -682,26 +691,84 @@
     return false;
   }
   function normalizeUsage(data) {
-    var list = null;
-    if (Array.isArray(data)) list = data;
-    else if (data && typeof data === "object") {
-      list = pick(data, ["usage", "data", "series", "days", "history"]) || null;
-      if (!list) {
-        list = Object.keys(data).filter(function (k) { return /^\d{4}-\d{2}-\d{2}/.test(k); })
-          .map(function (k) { return { date: k, used_traffic: data[k] }; });
-      }
-    }
-    if (!Array.isArray(list)) return false;
     var points = [];
-    list.forEach(function (item) {
-      if (!item || typeof item !== "object") return;
-      var when = parseDate(pick(item, ["date", "day", "time", "timestamp", "created_at"]));
-      var value = toNumber(pick(item, ["used_traffic", "usage", "used", "value", "bytes", "traffic"]));
-      if (when && value !== null) points.push({ t: when.getTime(), v: value });
-    });
+    function addPoint(when, value) {
+      var d = parseDate(when), v = toNumber(value);
+      if (d && v !== null) points.push({ t: d.getTime(), v: v });
+    }
+    if (data && typeof data === "object" && !Array.isArray(data) &&
+        data.stats && typeof data.stats === "object") {
+      /* PasarGuard /usage: stats keyed by node id, sum across nodes */
+      var byTime = {};
+      Object.keys(data.stats).forEach(function (nodeId) {
+        var series = data.stats[nodeId];
+        if (!Array.isArray(series)) return;
+        series.forEach(function (item) {
+          if (!item || typeof item !== "object") return;
+          var d = parseDate(pick(item, ["period_start", "date", "time",
+            "timestamp", "created_at"]));
+          var v = toNumber(pick(item, ["total_traffic", "used_traffic",
+            "usage", "used", "value", "bytes", "traffic"]));
+          if (d && v !== null) byTime[d.getTime()] = (byTime[d.getTime()] || 0) + v;
+        });
+      });
+      Object.keys(byTime).forEach(function (t) {
+        points.push({ t: Number(t), v: byTime[t] });
+      });
+    } else {
+      var list = null;
+      if (Array.isArray(data)) list = data;
+      else if (data && typeof data === "object") {
+        list = pick(data, ["usage", "data", "series", "days", "history"]) || null;
+        if (!list) {
+          list = Object.keys(data).filter(function (k) { return /^\d{4}-\d{2}-\d{2}/.test(k); })
+            .map(function (k) { return { date: k, used_traffic: data[k] }; });
+        }
+      }
+      if (Array.isArray(list)) list.forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        addPoint(pick(item, ["period_start", "date", "day", "time",
+          "timestamp", "created_at"]),
+          pick(item, ["total_traffic", "used_traffic", "usage", "used",
+            "value", "bytes", "traffic"]));
+      });
+    }
     points.sort(function (a, b) { return a.t - b.t; });
-    if (points.length >= 2) { state.usage = points.slice(-30); return true; }
+    if (points.length >= 2) { state.usage = points.slice(-48); return true; }
     return false;
+  }
+  function usageUrl(range) {
+    var now = new Date();
+    var start = new Date(now.getTime() -
+      (range === "day" ? 24 * 36e5 : 7 * 864e5));
+    return subBase() + "/usage?period=" + (range === "day" ? "hour" : "day") +
+      "&start=" + encodeURIComponent(start.toISOString()) +
+      "&end=" + encodeURIComponent(now.toISOString());
+  }
+  function fetchUsage(range) {
+    if (isDemo) { loadDemoUsage(range); return Promise.resolve(true); }
+    if (usageCache[range]) { state.usage = usageCache[range]; return Promise.resolve(true); }
+    return fetchJson(usageUrl(range)).then(function (d) {
+      var ok = normalizeUsage(d);
+      if (ok) usageCache[range] = state.usage;
+      return ok;
+    }).catch(function () { return false; });
+  }
+
+  function loadDemoUsage(range) {
+    var GB = 1024 * 1024 * 1024, now = Date.now(), usage = [];
+    if (range === "day") {
+      for (var h = 23; h >= 0; h--)
+        usage.push({ date: new Date(now - h * 36e5).toISOString(),
+          used_traffic: Math.round(0.09 * GB *
+            (1 + 0.7 * Math.sin(h / 3.1) + (h % 4) * 0.12)) });
+    } else {
+      for (var i = 6; i >= 0; i--)
+        usage.push({ date: new Date(now - i * 864e5).toISOString(),
+          used_traffic: Math.round(0.9 * GB *
+            (1 + 0.55 * Math.sin(i / 2.3) + (i % 3) * 0.18)) });
+    }
+    normalizeUsage(usage);
   }
 
   /* ---------------- demo data (?demo=1 / file:// only) ---------------- */
@@ -717,17 +784,14 @@
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      groups: ["VIP"],
-      created_at: Math.floor((now - 90 * 864e5) / 1000),
-      data_limit_reset_strategy: "month",
-      next_reset: Math.floor((now + 9 * 864e5) / 1000),
+      ip: "203.0.113.45",
+      last_client: "v2rayNG/1.10.11 (Android)",
       hwid_limit: 3, registered_devices: 2,
       support_url: "https://t.me/example_support",
       profile_title: "Namizan",
       update_interval: 12,
       next_plan: { data_limit: 100 * GB, expire: 30 * 86400,
-                   add_remaining_traffic: true },
-      sub_updated_at: Math.floor((now - 2 * 864e5) / 1000)
+                   add_remaining_traffic: true }
     });
     normalizeApps([{
       name: "Happ", platform: "android", recommended: true,
@@ -751,13 +815,7 @@
       "wireguard://demoPrivateKey0123456789abcdefghijklmnopq%3D@wg1.example.com:51820?publickey=demoPublicKey0123456789abcdefghijklmnopq%3D&address=10.8.0.2%2F32&mtu=1280#WireGuard · Frankfurt"
     ]);
     /* apps come from the built-in catalog */
-    var usage = [], base = 0.6 * GB;
-    for (var i = 13; i >= 0; i--) {
-      var wave = 1 + 0.55 * Math.sin(i / 2.3) + (i % 3) * 0.18;
-      usage.push({ date: new Date(now - i * 864e5).toISOString(),
-                   used_traffic: Math.round(base * wave) });
-    }
-    normalizeUsage(usage);
+    loadDemoUsage(usageRange);
   }
 
   /* ---------------- data loading ---------------- */
@@ -800,7 +858,13 @@
     var base = subBase();
     var jobs = [
       fetchJson(base + "/info").then(function (d) { applyPayload(d); return "info"; }),
-      fetchJson(base + "/usage").then(function (d) { normalizeUsage(d); return "usage"; })
+      fetchUsage(usageRange).then(function (ok) {
+        if (!ok && usageRange === "day") {
+          usageRange = "week";
+          return fetchUsage("week");
+        }
+        return ok;
+      }).then(function () { return "usage"; })
     ];
     if (!state.links.length)
       jobs.push(fetchJson(base + "/links").then(function (d) { normalizeLinks(d); return "links"; }));
@@ -880,6 +944,24 @@
     } else {
       $("statOnlineRow").hidden = true;
     }
+    /* last IP (panel /info "ip") + last client, only when provided */
+    $("statIpRow").hidden = !state.lastIp;
+    if (state.lastIp) $("statIp").textContent = state.lastIp;
+    $("statClientRow").hidden = !state.lastClient;
+    if (state.lastClient) $("statClient").textContent = state.lastClient;
+    /* device capacity: only when a limit is set (0 = unlimited)
+       or devices are registered — no "unlimited" noise otherwise */
+    var showDevices = state.hwidLimitSet ||
+      (state.deviceCount !== null && state.deviceCount > 0);
+    $("statDevicesRow").hidden = !showDevices;
+    if (showDevices) {
+      $("statDevices").textContent = state.hwidLimit
+        ? (state.deviceCount !== null
+            ? fmtNum(state.deviceCount) + " " + t("ofTotal") + " " +
+              fmtNum(state.hwidLimit) + " " + t("deviceUnit")
+            : fmtNum(state.hwidLimit) + " " + t("deviceUnit"))
+        : t("unlimited");
+    }
 
     var used = state.used, limit = state.limit;
     var remaining = (used !== null && limit !== null) ? Math.max(0, limit - used) : null;
@@ -931,6 +1013,13 @@
     $("warningLine").textContent = warn;
 
     $("subUrlInput").value = state.subUrl || "";
+    var autoUpdate = $("autoUpdate");
+    if (state.updateInterval) {
+      autoUpdate.hidden = false;
+      autoUpdate.textContent = t("updateIntervalLabel") + ": " +
+        (state.updateInterval === 1 ? t("everyHour")
+          : t("everyHours").replace("{n}", fmtNum(state.updateInterval)));
+    } else autoUpdate.hidden = true;
     var support = completeSupportUrl(state.supportUrl) ||
       completeSupportUrl(brand.supportUrl);
     var supportBtn = $("supportBtn");
@@ -1195,7 +1284,13 @@
     }
     if (usageCard) usageCard.hidden = false;
     canvas.hidden = false; empty.hidden = true;
-    $("usageNote").textContent = fmtNum(points.length) + " " + t("usageLastDays");
+    var rangeTotal = points.reduce(function (a, p) { return a + p.v; }, 0);
+    $("usageNote").textContent = t("usageRangeTotal")
+      .replace("{v}", fmtBytes(rangeTotal));
+    $("usageDayBtn").classList.toggle("is-active", usageRange === "day");
+    $("usageWeekBtn").classList.toggle("is-active", usageRange === "week");
+    $("usageDayBtn").setAttribute("aria-pressed", usageRange === "day");
+    $("usageWeekBtn").setAttribute("aria-pressed", usageRange === "week");
     canvas.setAttribute("aria-label", t("chartLabel"));
     var dpr = window.devicePixelRatio || 1;
     var width = canvas.clientWidth || canvas.parentElement.clientWidth || 320;
@@ -1246,61 +1341,22 @@
     ctx.fillText(fmtBytes(max), lang === "fa" ? width - padR : padL, 12);
     ctx.textAlign = "center";
     [0, Math.floor((points.length - 1) / 2), points.length - 1].forEach(function (i) {
-      ctx.fillText(fmtDateShort(new Date(points[i].t)),
+      var lbl = usageRange === "day"
+        ? new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-GB",
+            { hour: "2-digit", minute: "2-digit" }).format(new Date(points[i].t))
+        : fmtDateShort(new Date(points[i].t));
+      ctx.fillText(lbl,
         Math.min(Math.max(x(i), 26), width - 26), height - 8);
     });
   }
 
-  var DETAIL_ICONS = {
-    group: ["#5e5ce6", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],
-    created: ["#30b158", "M12 8v4l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z"],
-    reset: ["#ff9f0a", "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"],
-    device: ["#64d2ff", "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm5 18h.01"],
-    ip: ["#bf5af2", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"],
-    updated: ["#ff375f", "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"],
-    interval: ["#0a84ff", "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6M12 8v4l3 2"],
-    nextplan: ["#30b158", "M5 12h14M13 6l6 6-6 6"],
-    activation: ["#ff9f0a", "M12 8v4l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z"],
-    autodelete: ["#ff375f", "M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"]
-  };
-  function detailIcon(key) {
-    var spec = DETAIL_ICONS[key] || DETAIL_ICONS.created;
-    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " +
-      "fill='none' stroke='white' stroke-width='2' stroke-linecap='round' " +
-      "stroke-linejoin='round'><path d='" + spec[1] + "'/></svg>";
-    return "background-color:" + spec[0] +
-      ";background-image:url(\"data:image/svg+xml," +
-      encodeURIComponent(svg) + "\")";
-  }
-  function renderDetails() {
-    var rows = [];
-    if (state.groups && state.groups.length)
-      rows.push(["group", t("groupLabel"), state.groups.join("، ")]);
-    if (state.createdAt)
-      rows.push(["created", t("createdLabel"), fmtDate(state.createdAt)]);
-    var strategy = state.resetStrategy;
-    if (strategy && strategy !== "no_reset" && strategy !== "none" &&
-        STRINGS[lang]["reset_" + strategy])
-      rows.push(["reset", t("resetLabel"), t("reset_" + strategy)]);
-    if (state.nextReset && state.nextReset.getTime() > Date.now())
-      rows.push(["reset", t("nextResetLabel"), fmtDate(state.nextReset)]);
-    if (state.deviceLimit)
-      rows.push(["device", t("deviceLimitLabel"),
-        fmtNum(state.deviceLimit) + " " + t("deviceUnit")]);
-    if (state.ipLimit)
-      rows.push(["ip", t("ipLimitLabel"), fmtNum(state.ipLimit)]);
-    if (state.hwidLimit && state.hwidLimit !== state.deviceLimit)
-      rows.push(["device", t("hwidLimitLabel"),
-        fmtNum(state.hwidLimit) + " " + t("deviceUnit")]);
-    if (state.deviceCount !== null && state.deviceCount !== undefined)
-      rows.push(["device", t("devicesLabel"),
-        fmtNum(state.deviceCount) +
-        (state.hwidLimit ? " " + t("ofTotal") + " " + fmtNum(state.hwidLimit) : "") +
-        " " + t("deviceUnit")]);
-    if (state.updateInterval)
-      rows.push(["interval", t("updateIntervalLabel"),
-        state.updateInterval === 1 ? t("everyHour")
-          : t("everyHours").replace("{n}", fmtNum(state.updateInterval))]);
+  /* No details section: the per-user note is a standalone card and
+     important plan notices surface as one small notice card. */
+  function renderNoteNotice() {
+    var hasNote = !!(state.note && state.note.trim());
+    $("sec-note").hidden = !hasNote;
+    if (hasNote) $("noteText").textContent = state.note.trim();
+    var lines = [];
     if (state.nextPlan) {
       var np = state.nextPlan, npParts = [];
       if (typeof np === "string") npParts.push(np);
@@ -1319,32 +1375,24 @@
           npParts.push(t("nextPlanAddRemaining"));
       }
       if (npParts.length)
-        rows.push(["nextplan", t("nextPlanLabel"), npParts.join(" · ")]);
+        lines.push(t("nextPlanLabel") + ": " + npParts.join(" · "));
     }
-    if (state.activationDeadline)
-      rows.push(["activation", t("activationLabel"),
-        fmtDate(state.activationDeadline)]);
-    if (state.autoDelete) {
-      rows.push(["autodelete", t("autoDeleteLabel"),
-        state.autoDelete.date ? fmtDate(state.autoDelete.date)
-          : t("autoDeleteDays").replace("{n}", fmtNum(state.autoDelete.days))]);
-    }
-    if (state.subUpdatedAt)
-      rows.push(["updated", t("subUpdatedLabel"), fmtDate(state.subUpdatedAt)]);
-    var hasNote = !!(state.note && state.note.trim());
-    $("noteBox").hidden = !hasNote;
-    if (hasNote) $("noteText").textContent = state.note.trim();
-    var list = $("detailsList");
+    if (state.activationDeadline &&
+        state.activationDeadline.getTime() > Date.now())
+      lines.push(t("activationLabel") + ": " +
+        fmtDate(state.activationDeadline));
+    if (state.autoDelete)
+      lines.push(t("autoDeleteLabel") + ": " +
+        (state.autoDelete.date ? fmtDate(state.autoDelete.date)
+          : t("autoDeleteDays").replace("{n}", fmtNum(state.autoDelete.days))));
+    $("sec-notice").hidden = lines.length === 0;
+    var list = $("noticeList");
     list.innerHTML = "";
-    rows.forEach(function (r) {
-      var div = document.createElement("div");
-      div.className = "detail-row";
-      div.innerHTML = '<span class="detail-icon" aria-hidden="true" style="' +
-        detailIcon(r[0]) + '"></span><dt>' + esc(r[1]) + "</dt><dd>" +
-        esc(r[2]) + "</dd>";
-      list.appendChild(div);
+    lines.forEach(function (line) {
+      var li = document.createElement("li");
+      li.textContent = line;
+      list.appendChild(li);
     });
-    $("sec-details").hidden = !hasNote && rows.length === 0;
   }
 
   /* Subscription formats (PasarGuard v5: /<token>/<format>).
@@ -1428,7 +1476,7 @@
   function renderAll() {
     applyLanguage();
     renderHero();
-    renderDetails();
+    renderNoteNotice();
     renderFormats();
     renderApps();
     renderConfigs();
@@ -1610,6 +1658,14 @@
       applyMode(); renderChart();
     });
     $("configSearch").addEventListener("input", renderConfigs);
+    [["usageDayBtn", "day"], ["usageWeekBtn", "week"]].forEach(function (pair) {
+      $(pair[0]).addEventListener("click", function () {
+        if (usageRange === pair[1]) return;
+        usageRange = pair[1];
+        fetchUsage(usageRange).then(function () { renderChart(); });
+        renderChart();
+      });
+    });
     document.querySelectorAll(".tabbar button[data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setActiveTab(btn.dataset.tab);

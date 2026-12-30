@@ -65,7 +65,7 @@ The installer downloads the chosen template, backs up the previous one and appli
 - Official PasarGuard logo in every template header.
 - **Persian / English** toggle with full RTL/LTR; Persian by default with **Jalali** expiry dates.
 - Subscription status, used/remaining traffic (including unlimited / never-expires), days left, low-data and near-expiry warnings.
-- Per-user note and subscription details (group, created date, traffic reset, HWID device limit and registered devices, auto-update interval, next plan, activation deadline, auto-delete), each shown only when the panel provides it.
+- Per-user note as a standalone card; last connection, last IP, last client and device capacity in the home card; day/week usage chart; next-plan / activation / auto-delete notices — each shown only when the panel provides it.
 - **Subscription formats**: Links, Links (Base64), Xray, WireGuard, sing-box, Clash, Clash Meta and Outline, each with copy, QR and download.
 - Support button (complete URLs only), panel profile title, and panel-app tutorial / recommended badge / preferred format.
 - Panel announcement banner, subscription-link copy and **on-device QR**.
