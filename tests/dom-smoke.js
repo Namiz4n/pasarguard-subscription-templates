@@ -125,14 +125,20 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("demo expiry jalali", /۱۴۰/.test(els.statExpiry.textContent), els.statExpiry.textContent);
   check("demo note shown", els.noteBox.hidden === false &&
         els.noteText.textContent.includes("تخفیف"), els.noteText.textContent);
-  check("demo details rows (+hwid/devices/interval/next-plan)",
-        els.detailsList.children.length === 10,
+  check("demo details rows (+hwid/devices/interval/next-plan, no creator)",
+        els.detailsList.children.length === 9,
         String(els.detailsList.children.length));
   const detailHtml = els.detailsList.children.map(c => c.innerHTML).join(" ");
   check("demo update interval row", detailHtml.includes("هر ۱۲ ساعت"), detailHtml);
   check("demo hwid + devices rows",
         detailHtml.includes("HWID") && detailHtml.includes("دستگاه‌های ثبت‌شده"));
   check("demo next plan row", detailHtml.includes("پلن بعدی"));
+  check("demo no creator row in details",
+        !detailHtml.includes("سازنده") && !detailHtml.includes("Created by"));
+  check("demo last connection relative (42 min ago)",
+        els.statOnlineRow.hidden === false &&
+        els.statOnline.textContent === "۴۲ دقیقه پیش",
+        els.statOnline.textContent);
   check("demo formats section 8 formats",
         els["sec-formats"].hidden === false &&
         els.formatList.children.length === 8,
@@ -270,6 +276,47 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         holdHtml.includes("مهلت فعال‌سازی") && holdHtml.includes("حذف خودکار"),
         holdHtml);
 
+  /* ---------- 5d. creator never shown; relative last connection ---------- */
+  const relUser = (onlineMsAgo) => "<!--\n-->" + JSON.stringify({
+    user: { username: "rel.user", status: "active", used_traffic: 1,
+            data_limit: 10737418240,
+            expire: Math.floor(Date.now() / 1000) + 86400 * 30,
+            online_at: Math.floor((Date.now() - onlineMsAgo) / 1000),
+            admin: "Namizan", created_by: "Namizan",
+            subscription_url: "https://panel.example.com/sub/rel" },
+    links: [], apps: [], announce: "", announce_url: ""
+  }) + "<!--\n-->";
+  els = bootScenario({ search: "", embeddedText: relUser(2 * 36e5),
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("creator-only details section hidden",
+        els["sec-details"].hidden === true &&
+        els.detailsList.children.length === 0);
+  check("last connection 2 hours ago (fa)",
+        els.statOnline.textContent === "۲ ساعت پیش", els.statOnline.textContent);
+  const yNoon = new Date(); yNoon.setDate(yNoon.getDate() - 1);
+  yNoon.setHours(12, 0, 0, 0);
+  els = bootScenario({ search: "", embeddedText: relUser(Date.now() - yNoon.getTime()),
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("last connection yesterday (fa)",
+        els.statOnline.textContent === "دیروز", els.statOnline.textContent);
+  els = bootScenario({ search: "", embeddedText: relUser(3 * 864e5),
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("last connection 3 days ago (fa)",
+        els.statOnline.textContent === "۳ روز پیش", els.statOnline.textContent);
+  els = bootScenario({ search: "?lang=en", embeddedText: relUser(2 * 36e5),
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("last connection 2 hours ago (en)",
+        els.statOnline.textContent === "2 hours ago", els.statOnline.textContent);
+  els = bootScenario({ search: "", embeddedText: relUser(60 * 1000),
+                       fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("last connection online state kept",
+        els.statOnline.textContent === "آنلاین", els.statOnline.textContent);
+
   /* ---------- 6. total failure -> error banner with retry ---------- */
   els = bootScenario({ search: "", embeddedText: "",
                        fetchImpl: () => Promise.reject(new Error("down")) });
@@ -296,6 +343,11 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     check(`no floating tab bar in ${slug}`,
       !css.includes(".tabbar{display:flex !important"));
   }
+  check("last connection grouped right under expiry, shown once",
+    /stat-expiry[\s\S]*?<\/div>\s*<div class="stat stat-wide stat-online"/.test(tplSrc) &&
+    !tplSrc.includes("onlineLine") && !coreSrc.includes("onlineLine") &&
+    !coreSrc.includes("ownerLabel") && !tplSrc.includes('"_admin.username"') &&
+    !tplSrc.includes('"admin":'));
   check("demo name Namizan, no brand subtitle default",
     tplSrc.includes('subtitle: { fa: "", en: "" }') && coreSrc.includes('"Namizan"'));
 

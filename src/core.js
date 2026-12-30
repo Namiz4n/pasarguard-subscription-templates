@@ -49,7 +49,9 @@
       serversCount: "سرور", ofTotal: "از", percentRemaining: "درصد حجم باقی مانده است",
       chartLabel: "نمودار مصرف روزانه", appsCount: "برنامه",
       detailsTitle: "جزئیات اشتراک", noteLabel: "یادداشت",
-      groupLabel: "گروه", ownerLabel: "سازندهٔ اشتراک",
+      groupLabel: "گروه",
+      relMinute: "{n} دقیقه پیش", relHour: "{n} ساعت پیش",
+      relYesterday: "دیروز", relDays: "{n} روز پیش", relWeeks: "{n} هفته پیش",
       createdLabel: "تاریخ ساخت", resetLabel: "ریست حجم",
       nextResetLabel: "ریست بعدی", deviceLimitLabel: "محدودیت دستگاه",
       ipLimitLabel: "محدودیت IP", subUpdatedLabel: "آخرین به‌روزرسانی اشتراک",
@@ -100,7 +102,11 @@
       serversCount: "servers", ofTotal: "of", percentRemaining: "percent of data remaining",
       chartLabel: "Daily usage chart", appsCount: "apps",
       detailsTitle: "Subscription details", noteLabel: "Note",
-      groupLabel: "Group", ownerLabel: "Created by",
+      groupLabel: "Group",
+      relMinute: "{n} min ago", relMinutes: "{n} minutes ago",
+      relHour: "{n} hour ago", relHours: "{n} hours ago",
+      relYesterday: "Yesterday", relDays: "{n} days ago",
+      relWeeks: "{n} weeks ago",
       createdLabel: "Created", resetLabel: "Traffic reset",
       nextResetLabel: "Next reset", deviceLimitLabel: "Device limit",
       ipLimitLabel: "IP limit", subUpdatedLabel: "Subscription updated",
@@ -217,7 +223,7 @@
     username: "", status: "unknown", used: null, limit: null,
     expire: null, onlineAt: null, subUrl: "", announce: "",
     announceUrl: "", supportUrl: "", links: [], apps: [], usage: [],
-    note: "", groups: [], owner: "", createdAt: null,
+    note: "", groups: [], createdAt: null,
     resetStrategy: "", nextReset: null, deviceLimit: null,
     ipLimit: null, subUpdatedAt: null, statusEmoji: "",
     profileTitle: "", updateInterval: null, hwidLimit: null,
@@ -267,6 +273,33 @@
       return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-GB",
         { month: "short", day: "numeric" }).format(date);
     } catch (e) { return ""; }
+  }
+  /* "2 hours ago" / «۲ ساعت پیش» for recent moments; a plain date
+     once it is a month or more old. */
+  function fmtRelative(date) {
+    if (!date) return "";
+    var diff = Date.now() - date.getTime();
+    if (diff < 0) return t("today");
+    var minutes = Math.floor(diff / 6e4);
+    if (minutes < 60) {
+      var m = Math.max(1, minutes);
+      return t(lang === "en" && m > 1 ? "relMinutes" : "relMinute")
+        .replace("{n}", fmtNum(m));
+    }
+    var hours = Math.floor(diff / 36e5);
+    if (hours < 24)
+      return t(lang === "en" && hours > 1 ? "relHours" : "relHour")
+        .replace("{n}", fmtNum(hours));
+    var startOfDay = function (d) {
+      var x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime();
+    };
+    var days = Math.round((startOfDay(Date.now()) - startOfDay(date)) / 864e5);
+    if (days <= 0) return t("today");
+    if (days === 1) return t("relYesterday");
+    if (days < 7) return t("relDays").replace("{n}", fmtNum(days));
+    if (days < 30)
+      return t("relWeeks").replace("{n}", fmtNum(Math.floor(days / 7)));
+    return fmtDate(date);
   }
 
 
@@ -442,10 +475,7 @@
     if (singleGroup && groups.indexOf(String(singleGroup)) === -1)
       groups.push(String(singleGroup));
     if (groups.length) state.groups = groups;
-    var owner = pick(u, ["admin", "owner", "created_by", "admin_username", "reseller"]);
-    if (owner && typeof owner === "object")
-      owner = pick(owner, ["username", "name", "email"]);
-    if (owner) state.owner = String(owner);
+    /* creator/admin name is intentionally never shown */
     var created = parseDate(pick(u, ["created_at", "create_date", "created", "joined_at"]));
     if (created) state.createdAt = created;
     var strategy = pick(u, ["data_limit_reset_strategy", "reset_strategy",
@@ -687,7 +717,7 @@
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      groups: ["VIP"], admin: "admin",
+      groups: ["VIP"],
       created_at: Math.floor((now - 90 * 864e5) / 1000),
       data_limit_reset_strategy: "month",
       next_reset: Math.floor((now + 9 * 864e5) / 1000),
@@ -840,15 +870,14 @@
     pill.dataset.status = state.status;
     pill.textContent = (state.statusEmoji ? state.statusEmoji + " " : "") +
       t("status_" + state.status);
+    /* last connection lives only here, in the same grouped card
+       directly under the expiry row — never duplicated elsewhere */
     if (state.onlineAt) {
-      $("onlineLine").hidden = false;
-      $("onlineLine").textContent = t("lastOnline") + ": " + fmtDate(state.onlineAt);
       $("statOnlineRow").hidden = false;
       $("statOnline").textContent =
         (Date.now() - state.onlineAt.getTime() < 3 * 60 * 1000)
-          ? t("onlineNow") : fmtDate(state.onlineAt);
+          ? t("onlineNow") : fmtRelative(state.onlineAt);
     } else {
-      $("onlineLine").hidden = true;
       $("statOnlineRow").hidden = true;
     }
 
@@ -1224,7 +1253,6 @@
 
   var DETAIL_ICONS = {
     group: ["#5e5ce6", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],
-    owner: ["#0a84ff", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
     created: ["#30b158", "M12 8v4l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z"],
     reset: ["#ff9f0a", "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"],
     device: ["#64d2ff", "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm5 18h.01"],
@@ -1236,7 +1264,7 @@
     autodelete: ["#ff375f", "M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"]
   };
   function detailIcon(key) {
-    var spec = DETAIL_ICONS[key] || DETAIL_ICONS.owner;
+    var spec = DETAIL_ICONS[key] || DETAIL_ICONS.created;
     var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' " +
       "fill='none' stroke='white' stroke-width='2' stroke-linecap='round' " +
       "stroke-linejoin='round'><path d='" + spec[1] + "'/></svg>";
@@ -1248,7 +1276,6 @@
     var rows = [];
     if (state.groups && state.groups.length)
       rows.push(["group", t("groupLabel"), state.groups.join("، ")]);
-    if (state.owner) rows.push(["owner", t("ownerLabel"), state.owner]);
     if (state.createdAt)
       rows.push(["created", t("createdLabel"), fmtDate(state.createdAt)]);
     var strategy = state.resetStrategy;

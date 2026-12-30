@@ -88,7 +88,6 @@ html[data-mode="light"] .hero{background:var(--surface)}
 .hero-head{align-items:center}
 .avatar{width:52px; height:52px; font-size:21px}
 .username{font-size:21px; font-weight:750}
-.online-line{display:none}
 .status-pill{
   border:0; font-size:12.5px; padding:5px 12px;
   background:var(--surface-2); color:var(--muted);

@@ -80,7 +80,6 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
           <span class="avatar" id="avatarEl" aria-hidden="true">?</span>
           <div>
             <h1 class="username" id="usernameEl">…</h1>
-            <p class="online-line" id="onlineLine" hidden></p>
           </div>
         </div>
         <span class="status-pill" id="statusPill" data-status="unknown">…</span>
@@ -298,7 +297,6 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
     "note": (user.note|default("", true))|string,
     "groups": _groups,
     "group": (user.group|default("", true))|string,
-    "admin": (((_admin.username|default("", true)) if _admin else "") or ((_admin|string) if _admin else ""))|string,
     "created_at": (user.created_at|string) if user.created_at is defined and user.created_at else none,
     "data_limit_reset_strategy": ((user.data_limit_reset_strategy.value|default(none, true)) or (user.data_limit_reset_strategy|default("", true)))|string,
     "next_reset": (user.next_reset|string) if user.next_reset is defined and user.next_reset else none,

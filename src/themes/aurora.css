@@ -46,7 +46,6 @@ body[data-active-tab] .grid section.card[data-tab-panel]{display:block}
 .hero-head{align-items:center}
 .avatar{width:52px;height:52px;font-size:21px}
 .username{font-size:21px;font-weight:750}
-.online-line{display:none}
 .status-pill{border:0;font-size:12.5px;padding:5px 12px;
   background:var(--surface-2);color:var(--muted)}
 .status-pill[data-status="active"]{color:var(--ok);
