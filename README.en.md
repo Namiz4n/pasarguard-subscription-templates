@@ -60,7 +60,7 @@ The installer downloads the chosen template, backs up the previous one and appli
 
 ## Features (all designs)
 
-- Simple, minimalist iPhone-app design: grouped inset lists, rounded cards, mobile bottom tab bar, high-contrast readable text.
+- Simple, minimalist iPhone-app design: grouped inset lists, rounded cards, a distinct layout and navigation per design, high-contrast readable text.
 - **Built-in app catalog with real icons and one-tap import**: v2rayNG, Happ, Hiddify, sing-box, NekoBox (Android); Streisand, Happ, sing-box, FoXray, Shadowrocket, V2Box (iOS); v2rayN, Hiddify, NekoRay (Windows); Streisand, Hiddify, sing-box, FoXray (macOS). Panel-defined apps take precedence and the rest are filled in from the catalog. The user's OS is auto-detected.
 - Official PasarGuard logo in every template header.
 - **Persian / English** toggle with full RTL/LTR; Persian by default with **Jalali** expiry dates.
