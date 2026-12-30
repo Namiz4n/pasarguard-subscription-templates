@@ -84,7 +84,8 @@ function bootScenario({ search, embeddedText, fetchImpl }) {
     console, URLSearchParams, URL, Intl, Date, Math, JSON, Promise,
     setTimeout, clearTimeout, Blob: class {}, escape, unescape, atob, btoa,
     document: documentStub,
-    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile" },
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile",
+      clipboard: { writeText: (txt) => { byId.__copied = txt; return Promise.resolve(); } } },
     location: { search, protocol: "https:", pathname: "/sub/testtoken",
                 origin: "https://panel.example.com" },
     localStorage: { _m: {}, getItem(k) { return this._m[k] || null; },
@@ -115,8 +116,24 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("demo username", els.usernameEl.textContent === "Namizan", els.usernameEl.textContent);
   check("demo status fa", els.statusPill.textContent === "فعال", els.statusPill.textContent);
   check("demo ring percent", /٪/.test(els.ringPercent.textContent), els.ringPercent.textContent);
-  check("demo configs rendered", els.configList.children.length === 6,
-        String(els.configList.children.length));
+  check("demo configs capped at 5 + show-all toggle",
+        els.configList.children.length === 5 &&
+        els.configsToggle.hidden === false &&
+        els.configsToggle.textContent.includes("نمایش همهٔ سرورها") &&
+        els.configsToggle.textContent.includes("۶"),
+        els.configsToggle.textContent);
+  els.configsToggle._listeners.click[0]();
+  check("show-all expands to 6, toggle becomes hide",
+        els.configList.children.length === 6 &&
+        els.configsToggle.textContent.includes("بستن لیست"));
+  els.configsToggle._listeners.click[0]();
+  check("hide collapses back to 5", els.configList.children.length === 5);
+  els.copyAllBtn._listeners.click[0]();
+  check("copy-all copies every config link",
+        (els.__copied || "").split("\n").length === 6 &&
+        els.__copied.includes("vless://") &&
+        els.__copied.includes("wireguard://"),
+        String((els.__copied || "").split("\n").length));
   check("demo apps rendered (android filter)", els.appList.children.length >= 2,
         String(els.appList.children.length));
   check("demo sub url", els.subUrlInput.value.includes("demo-token"));
@@ -145,14 +162,61 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("demo next plan notice card",
         els["sec-notice"].hidden === false &&
         noticeHtml.includes("پلن بعدی"), noticeHtml);
-  check("demo usage toggle day active + range total",
-        els.usageDayBtn.classList.contains("is-active") &&
+  check("demo usage default 24h active + range total",
+        els["usageRangeBtn-24h"].classList.contains("is-active") &&
         els.usageNote.textContent.includes("مصرف این بازه"),
         els.usageNote.textContent);
-  els.usageWeekBtn._listeners.click[0]();
-  check("demo usage toggle week switches",
-        els.usageWeekBtn.classList.contains("is-active") &&
-        els.usageChart.hidden === false);
+  for (const rid of ["1h", "12h", "7d", "30d", "90d"]) {
+    els["usageRangeBtn-" + rid]._listeners.click[0]();
+    check("demo usage range " + rid + " switches + chart visible",
+          els["usageRangeBtn-" + rid].classList.contains("is-active") &&
+          els.usageChart.hidden === false &&
+          els.usageEmpty.hidden === true);
+  }
+  /* apps connect flow: device tiles, recommended first, guide */
+  check("device tiles rendered, android preselected",
+        els.osChips.children.length >= 4 &&
+        els.osChips.children[0].className.includes("device-tile") &&
+        els.osChips.children[0].className.includes("is-active") &&
+        els.osChips.children[0].innerHTML.includes("اندروید"),
+        els.osChips.children.map(c => c.innerHTML.slice(0, 40)).join(" | "));
+  const firstApp = els.appList.children[0];
+  check("recommended app first with badge (panel Happ wins)",
+        firstApp.innerHTML.includes("Happ") &&
+        firstApp.innerHTML.includes("recommended-badge") &&
+        firstApp.innerHTML.includes("پیشنهادی"),
+        firstApp.innerHTML.slice(0, 160));
+  const v2 = els.appList.children.find(li => li.innerHTML.includes("v2rayNG"));
+  check("catalog recommended badge suppressed when panel recommends",
+        !!v2 && !v2.innerHTML.includes("recommended-badge"));
+  const connect = v2.children.find(c => c.className === "app-connect");
+  const addBtn = connect && connect.children[0];
+  check("big add-to-app primary button",
+        !!addBtn && addBtn.className.includes("btn-primary") &&
+        addBtn.textContent.includes("افزودن اشتراک به برنامه") &&
+        addBtn.href.startsWith("v2rayng://"),
+        addBtn && addBtn.textContent + " " + addBtn.href);
+  const guide = v2.children.find(c => c.className === "app-guide");
+  const secondary = connect.children.find(c => c.className === "app-secondary");
+  const guideToggle = secondary.children.find(c =>
+    c.className.includes("guide-toggle"));
+  check("manual guide collapsed by default with 5 steps",
+        !!guide && guide.hidden === true &&
+        guide.children[0].children.length === 5 &&
+        guide.children[0].children[1].textContent.includes("Import from clipboard"),
+        guide && guide.children[0].children.map(s => s.textContent).join(" / "));
+  guideToggle._listeners.click[0]();
+  check("manual guide toggle opens",
+        guide.hidden === false &&
+        guideToggle.getAttribute("aria-expanded") === "true");
+  guideToggle._listeners.click[0]();
+  check("manual guide toggle closes", guide.hidden === true);
+  const happConnect = firstApp.children.find(c => c.className === "app-connect");
+  const happSecondary = happConnect.children.find(c =>
+    c.className === "app-secondary");
+  check("panel tutorial_url takes precedence over manual guide",
+        !firstApp.children.some(c => c.className === "app-guide") &&
+        happSecondary.children.some(c => (c.href || "").includes("youtube.com")));
   check("demo last connection relative (42 min ago)",
         els.statOnlineRow.hidden === false &&
         els.statOnline.textContent === "۴۲ دقیقه پیش",
@@ -274,7 +338,12 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("unlimited ring", els.ringPercent.textContent === "∞", els.ringPercent.textContent);
   check("no-expiry label", els.statExpiry.textContent === "بدون انقضا",
         els.statExpiry.textContent);
-  check("usage card hidden without data", els.usageChart.hidden === true);
+  check("usage empty range message inside visible card",
+        els.usageCard.hidden === false &&
+        els.usageChart.hidden === true &&
+        els.usageEmpty.hidden === false &&
+        els.usageEmpty.textContent.includes("برای این بازه داده‌ای نیست"),
+        els.usageEmpty.textContent);
   check("note/notice/ip/client/devices hidden when panel gives nothing",
         els["sec-note"].hidden === true && els["sec-notice"].hidden === true &&
         els.statIpRow.hidden === true && els.statClientRow.hidden === true &&
@@ -403,12 +472,21 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     tplSrc.includes("sec-notice"));
   check("last connection/ip/client/devices grouped in home card",
     /stat-expiry[\s\S]*?stat-online[\s\S]*?stat-ip[\s\S]*?stat-client[\s\S]*?stat-devices/.test(tplSrc) &&
-    tplSrc.includes("usageDayBtn") && tplSrc.includes("usageWeekBtn"));
+    ["1h","12h","24h","7d","30d","90d"].every(r =>
+      tplSrc.includes("usageRangeBtn-" + r)) &&
+    tplSrc.includes("copyAllBtn") && tplSrc.includes("configsToggle") &&
+    tplSrc.includes("device-tiles") && tplSrc.includes("detailExtra"));
   check("last connection grouped right under expiry, shown once",
     /stat-expiry[\s\S]*?<\/div>\s*<div class="stat stat-wide stat-online"/.test(tplSrc) &&
     !tplSrc.includes("onlineLine") && !coreSrc.includes("onlineLine") &&
     !coreSrc.includes("ownerLabel") && !tplSrc.includes('"_admin.username"') &&
     !tplSrc.includes('"admin":'));
+  check("usage ranges map to panel periods minute/hour/day",
+    coreSrc.includes('period: "minute"') &&
+    coreSrc.includes('period: "hour"') &&
+    coreSrc.includes('period: "day"') &&
+    coreSrc.includes("/usage?period=") &&
+    !coreSrc.includes("usageDayBtn"));
   check("demo name Namizan, no brand subtitle default",
     tplSrc.includes('subtitle: { fa: "", en: "" }') && coreSrc.includes('"Namizan"'));
 

@@ -180,25 +180,30 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
     <section class="card usage-card" id="usageCard" data-tab-panel="home" aria-labelledby="usageTitle">
       <div class="card-head">
         <h2 id="usageTitle" data-i18n="usageTitle">نمودار مصرف</h2>
-        <div class="range-toggle" role="group" aria-label="Usage range">
-          <button type="button" id="usageDayBtn" data-i18n="rangeDay">روز</button>
-          <button type="button" id="usageWeekBtn" data-i18n="rangeWeek">هفته</button>
-        </div>
+      </div>
+      <div class="range-toggle" role="group" aria-label="Usage range">
+        <button type="button" id="usageRangeBtn-1h" data-i18n="range1h">۱ ساعت</button>
+        <button type="button" id="usageRangeBtn-12h" data-i18n="range12h">۱۲ ساعت</button>
+        <button type="button" id="usageRangeBtn-24h" data-i18n="range24h">۲۴ ساعت</button>
+        <button type="button" id="usageRangeBtn-7d" data-i18n="range7d">۷ روز</button>
+        <button type="button" id="usageRangeBtn-30d" data-i18n="range30d">۳۰ روز</button>
+        <button type="button" id="usageRangeBtn-90d" data-i18n="range90d">۹۰ روز</button>
       </div>
       <p class="usage-total" id="usageNote"></p>
       <div class="chart-wrap">
         <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
-        <p class="empty" id="usageEmpty" data-i18n="usageEmpty">دادهٔ مصرف روزانه در دسترس نیست.</p>
+        <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
       </div>
     </section>
 
     <!-- ===== Apps ===== -->
     <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
       <div class="card-head">
-        <h2 id="appsTitle" data-i18n="appsTitle">برنامه‌ها</h2>
+        <h2 id="appsTitle" data-i18n="appsTitle">اتصال به سرویس</h2>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <div class="chips" id="osChips" role="group" aria-label="Platform"></div>
+      <p class="apps-hint" data-i18n="appsHint">دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.</p>
+      <div class="device-tiles" id="osChips" role="group" aria-label="Platform"></div>
       <ul class="app-list" id="appList"></ul>
       <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
     </section>
@@ -208,12 +213,14 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
       <div class="card-head">
         <h2 id="configsTitle" data-i18n="configsTitle">سرورها</h2>
         <span class="card-head-note" id="configsCount"></span>
+        <button class="btn btn-small copy-all-btn" id="copyAllBtn" type="button" data-i18n="copyAll">کپی همه</button>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
       <div class="search-row">
         <input id="configSearch" type="search" autocomplete="off">
       </div>
       <ul class="config-list" id="configList"></ul>
+      <button class="btn btn-block configs-toggle" id="configsToggle" type="button" hidden></button>
       <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
     </section>
   </main>
@@ -253,6 +260,7 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
     </div>
     <p class="detail-sub" id="detailSub"></p>
     <div class="detail-actions" id="detailActions"></div>
+    <div class="detail-extra" id="detailExtra"></div>
   </div>
 </div>
 
