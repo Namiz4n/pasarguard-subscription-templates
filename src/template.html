@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-mode="__DEFAULT_MODE__" data-theme="__SLUG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>__TITLE__</title>
+<meta name="description" content="__TITLE__ — PasarGuard subscription page template">
+<script>
+/* ================================================================
+   BRAND CONFIG — edit these values to white-label this template.
+   name / subtitle : shown in the header (subtitle per language)
+   logoUrl         : optional https image URL (empty = PasarGuard logo)
+   supportUrl      : optional support link (panel value wins if set)
+   accent          : optional accent colour override, e.g. "#7c5cff"
+   ================================================================ */
+var DEFAULT_BRAND = {
+  name: "PasarGuard",
+  subtitle: { fa: "", en: "" },
+  logoUrl: "",
+  supportUrl: "",
+  accent: ""
+};
+var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_MODE__" };
+</script>
+<style>
+/*__BASE_CSS__*/
+/*__THEME_CSS__*/
+</style>
+</head>
+<body data-active-tab="home">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" id="brandMark" aria-hidden="true">P</span>
+    <span class="brand-text">
+      <strong id="brandName">PasarGuard</strong>
+      <small id="brandSubtitle"></small>
+    </span>
+  </div>
+  <div class="top-actions">
+    <a class="icon-btn support-btn" id="supportBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5.1A7 7 0 0 1 12 5a7 7 0 0 1 6.9 7H17a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Z"/><path d="M19 19a4 4 0 0 1-4 2h-2v-2h2a2 2 0 0 0 2-1.3V16h2v1.7A2.9 2.9 0 0 1 19 19Z"/></svg>
+      <span data-i18n="support">پشتیبانی</span>
+    </a>
+    <button class="icon-btn" id="refreshBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6.1M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="refresh">به‌روزرسانی</span>
+    </button>
+    <button class="icon-btn" id="modeBtn" type="button" aria-label="Theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="icon-btn lang-btn" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<div class="shell">
+  <h1 class="page-title" data-i18n="pageTitle">اشتراک من</h1>
+  <nav class="section-nav" aria-label="Sections">
+    <button type="button" data-section="home" class="is-active"><span data-i18n="tabHome">خانه</span></button>
+    <button type="button" data-section="servers"><span data-i18n="tabServers">سرورها</span></button>
+    <button type="button" data-section="apps"><span data-i18n="tabApps">برنامه‌ها</span></button>
+  </nav>
+  <div class="announce" id="announce" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 14-5v12L3 13v-2Zm14 7a3 3 0 0 1-6 0v-3.4l6 1.7V18Z"/></svg>
+    <p id="announceText"></p>
+    <a id="announceLink" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="announceMore">بیشتر</a>
+  </div>
+
+  <div class="error-banner" id="errorBanner" hidden role="alert">
+    <p id="errorText"></p>
+    <button class="btn btn-small" id="retryBtn" type="button" data-i18n="retry">تلاش دوباره</button>
+  </div>
+
+  <main class="grid" id="mainGrid" aria-busy="true">
+    <!-- ===== Account / hero ===== -->
+    <section class="card hero" id="sec-home" data-tab-panel="home" aria-labelledby="usernameEl">
+      <div class="hero-head">
+        <div class="user-block">
+          <span class="avatar" id="avatarEl" aria-hidden="true">?</span>
+          <div>
+            <h1 class="username" id="usernameEl">…</h1>
+            <p class="online-line" id="onlineLine" hidden></p>
+          </div>
+        </div>
+        <span class="status-pill" id="statusPill" data-status="unknown">…</span>
+      </div>
+
+      <div class="hero-body">
+        <div class="ring-wrap" role="img" id="ringWrap" aria-label="">
+          <svg class="ring" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" class="ring-stop-1"/><stop offset="100%" class="ring-stop-2"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="80" cy="80" r="68"/>
+            <circle class="ring-value" id="ringValue" cx="80" cy="80" r="68"/>
+          </svg>
+          <div class="ring-center">
+            <strong id="ringPercent">–</strong>
+            <small data-i18n="remaining">باقی‌مانده</small>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-number">
+            <strong id="heroNumber">–</strong>
+            <small id="heroNumberLabel"></small>
+          </div>
+          <div class="bar-wrap" aria-hidden="true">
+            <div class="bar"><span id="trafficBar"></span></div>
+            <div class="bar-labels"><span id="barUsed"></span><span id="barTotal"></span></div>
+          </div>
+          <dl class="stat-grid">
+            <div class="stat stat-used"><dt data-i18n="used">مصرف‌شده</dt><dd id="statUsed">–</dd></div>
+            <div class="stat stat-remaining"><dt data-i18n="remaining">باقی‌مانده</dt><dd id="statRemaining">–</dd></div>
+            <div class="stat stat-total"><dt data-i18n="total">حجم کل</dt><dd id="statTotal">–</dd></div>
+            <div class="stat stat-days"><dt data-i18n="daysLeft">روز باقی‌مانده</dt><dd id="statDays">–</dd></div>
+            <div class="stat stat-wide stat-expiry"><dt data-i18n="expiry">تاریخ انقضا</dt><dd id="statExpiry">–</dd></div>
+            <div class="stat stat-wide stat-online" id="statOnlineRow" hidden><dt data-i18n="lastOnline">آخرین اتصال</dt><dd id="statOnline">–</dd></div>
+          </dl>
+          <p class="warning" id="warningLine" hidden role="status"></p>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <label for="subUrlInput" data-i18n="subLink">لینک اشتراک</label>
+        <div class="sub-row">
+          <input id="subUrlInput" type="text" readonly dir="ltr" value="">
+          <button class="btn btn-primary" id="copySubBtn" type="button" data-i18n="copy">کپی</button>
+          <button class="btn" id="qrSubBtn" type="button">QR</button>
+        </div>
+        <p class="hint" data-i18n="subHint">این لینک را در برنامهٔ خود وارد کنید تا همهٔ سرورها به‌صورت خودکار به‌روز شوند.</p>
+      </div>
+    </section>
+
+  <div class="home-actions">
+    <button type="button" class="home-action" data-open-sheet="servers">
+      <span class="home-action-icon home-action-servers" aria-hidden="true"></span>
+      <span class="home-action-text"><strong data-i18n="tabServers">سرورها</strong><small id="homeServersNote"></small></span>
+      <span class="home-action-chevron" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="home-action" data-open-sheet="apps">
+      <span class="home-action-icon home-action-apps" aria-hidden="true"></span>
+      <span class="home-action-text"><strong data-i18n="tabApps">برنامه‌ها</strong><small id="homeAppsNote"></small></span>
+      <span class="home-action-chevron" aria-hidden="true">›</span>
+    </button>
+    </div>
+
+
+    <!-- ===== Subscription details (only fields the panel provides) ===== -->
+    <section class="card details-card" id="sec-details" data-tab-panel="home" aria-labelledby="detailsTitle" hidden>
+      <div class="card-head">
+        <h2 id="detailsTitle" data-i18n="detailsTitle">جزئیات اشتراک</h2>
+      </div>
+      <div class="note-box" id="noteBox" hidden>
+        <span class="note-icon" aria-hidden="true"></span>
+        <div><strong data-i18n="noteLabel">یادداشت</strong><p id="noteText"></p></div>
+      </div>
+      <dl class="details-list" id="detailsList"></dl>
+    </section>
+
+    <!-- ===== Subscription formats ===== -->
+    <section class="card formats-card" id="sec-formats" data-tab-panel="home" aria-labelledby="formatsTitle" hidden>
+      <div class="card-head">
+        <h2 id="formatsTitle" data-i18n="formatsTitle">فرمت‌های اشتراک</h2>
+      </div>
+      <ul class="app-list format-list" id="formatList"></ul>
+    </section>
+
+    <!-- ===== Usage chart ===== -->
+    <section class="card usage-card" id="usageCard" data-tab-panel="home" aria-labelledby="usageTitle">
+      <div class="card-head">
+        <h2 id="usageTitle" data-i18n="usageTitle">مصرف اخیر</h2>
+        <span class="card-head-note" id="usageNote"></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
+        <p class="empty" id="usageEmpty" data-i18n="usageEmpty">دادهٔ مصرف روزانه در دسترس نیست.</p>
+      </div>
+    </section>
+
+    <!-- ===== Apps ===== -->
+    <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
+      <div class="card-head">
+        <h2 id="appsTitle" data-i18n="appsTitle">برنامه‌ها</h2>
+        <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
+      </div>
+      <div class="chips" id="osChips" role="group" aria-label="Platform"></div>
+      <ul class="app-list" id="appList"></ul>
+      <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
+    </section>
+
+    <!-- ===== Configs ===== -->
+    <section class="card configs-card" id="sec-servers" data-tab-panel="servers" aria-labelledby="configsTitle">
+      <div class="card-head">
+        <h2 id="configsTitle" data-i18n="configsTitle">سرورها</h2>
+        <span class="card-head-note" id="configsCount"></span>
+        <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
+      </div>
+      <div class="search-row">
+        <input id="configSearch" type="search" autocomplete="off">
+      </div>
+      <ul class="config-list" id="configList"></ul>
+      <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footerBrand"></span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span data-i18n="footerNote">QR و همهٔ پردازش‌ها روی دستگاه شما انجام می‌شود.</span>
+  </footer>
+</div>
+
+<nav class="tabbar" aria-label="Sections">
+  <button type="button" data-tab="home" class="is-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6H10v6H4Z"/></svg><span data-i18n="tabHome">خانه</span></button>
+  <button type="button" data-tab="servers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5H4Zm0 9h16v5H4Zm3-6.5h.01M7 16.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="tabServers">سرورها</span></button>
+  <button type="button" data-tab="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v6H5Zm8 0h6v6h-6ZM5 13h6v6H5Zm8 0h6v6h-6Z"/></svg><span data-i18n="tabApps">برنامه‌ها</span></button>
+</nav>
+
+<div class="modal-backdrop" id="qrModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-head">
+      <h2 id="qrModalTitle">QR</h2>
+      <button class="icon-btn" id="qrCloseBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <canvas id="qrCanvas" width="264" height="264"></canvas>
+    <p class="qr-remark" id="qrRemark"></p>
+    <p class="empty" id="qrTooLong" hidden data-i18n="qrTooLong">این کانفیگ برای QR بیش از حد طولانی است؛ از دکمهٔ کپی استفاده کنید.</p>
+    <button class="btn btn-primary btn-block" id="qrCopyBtn" type="button" data-i18n="copy">کپی</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<div class="modal-backdrop" id="detailSheet" hidden>
+  <div class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-head">
+      <h2 id="detailTitle"></h2>
+      <button class="icon-btn" id="detailCloseBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="detail-sub" id="detailSub"></p>
+    <div class="detail-actions" id="detailActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- PasarGuard renders this file with Jinja2 and provides
+     { user, links, announce, announce_url, apps }.
+     The block below embeds that data as JSON. Outside the panel
+     (demo / preview) it stays inert and the page falls back to
+     fetching <subscription>/info etc. or to ?demo=1 mock data. -->
+<script type="application/json" id="pg-embedded-data"><!--
+{% if user is defined and user %}
+{% set _links = [] %}
+{% for _l in links|default([]) %}{% set _ = _links.append(_l|string) %}{% endfor %}
+{% set _groups = [] %}
+{% for _g in (user.group_names|default(none, true)) or (user.groups|default([])) %}{% set _ = _groups.append(((_g.name|default("", true)) or (_g|string))|string) %}{% endfor %}
+{% set _apps = [] %}
+{% for _a in apps|default([]) %}
+{% set _desc = _a.description|default({}, true) %}
+{% set _dl = [] %}
+{% for _d in _a.download_links|default([]) %}
+{% set _ = _dl.append({
+  "name": (_d.name|default("", true))|string,
+  "url": (_d.url|default("", true))|string,
+  "language": (_d.language|default("", true))|string
+}) %}
+{% endfor %}
+{% set _ = _apps.append({
+  "name": (_a.name|default("", true))|string,
+  "platform": ((_a.platform.value|default(none, true)) or (_a.platform|default("", true)))|string,
+  "description": ({"fa": (_desc.fa|default("", true))|string, "en": (_desc.en|default("", true))|string} if _desc is mapping else (_desc|string)),
+  "import_url": (_a.import_url|default("", true))|string,
+  "download_url": (_a.download_url|default("", true))|string,
+  "download_links": _dl,
+  "icon_url": ((_a.icon_url|default("", true)) or (_a.icon|default("", true)))|string,
+  "tutorial_url": (_a.tutorial_url|default("", true))|string,
+  "tutorial_markdown": (_a.tutorial_markdown|default("", true))|string,
+  "preferred_format": (_a.preferred_format|default("", true))|string,
+  "recommended": true if (_a.recommended|default(false, true)) else false
+}) %}
+{% endfor %}
+{% set _admin = user.admin|default(none, true) %}
+{% set _next = user.next_plan|default(none, true) %}
+-->{{ {
+  "user": {
+    "username": (user.username|default("", true))|string,
+    "status": ((user.status.value|default(none, true)) or (user.status|default("", true)))|string,
+    "used_traffic": user.used_traffic|default(0, true)|int,
+    "data_limit": user.data_limit|default(0, true)|int,
+    "expire": (user.expire|string) if user.expire is defined and user.expire else none,
+    "subscription_url": (user.subscription_url|default("", true))|string,
+    "support_url": ((user.support_url|default("", true)) or ((_admin.support_url|default("", true)) if _admin else ""))|string,
+    "online_at": (user.online_at|string) if user.online_at is defined and user.online_at else none,
+    "note": (user.note|default("", true))|string,
+    "groups": _groups,
+    "group": (user.group|default("", true))|string,
+    "admin": (((_admin.username|default("", true)) if _admin else "") or ((_admin|string) if _admin else ""))|string,
+    "created_at": (user.created_at|string) if user.created_at is defined and user.created_at else none,
+    "data_limit_reset_strategy": ((user.data_limit_reset_strategy.value|default(none, true)) or (user.data_limit_reset_strategy|default("", true)))|string,
+    "next_reset": (user.next_reset|string) if user.next_reset is defined and user.next_reset else none,
+    "device_limit": user.device_limit|default(0, true)|int,
+    "ip_limit": user.ip_limit|default(0, true)|int,
+    "hwid_limit": user.hwid_limit|default(0, true)|int,
+    "registered_devices": (user.registered_devices|int) if user.registered_devices is defined and user.registered_devices is not none else none,
+    "next_plan": ({
+      "data_limit": _next.data_limit|default(0, true)|int,
+      "expire": _next.expire|default(0, true)|int,
+      "add_remaining_traffic": true if (_next.add_remaining_traffic|default(false, true)) else false
+    } if _next else none),
+    "on_hold_timeout": (user.on_hold_timeout|string) if user.on_hold_timeout is defined and user.on_hold_timeout else none,
+    "auto_delete_in_days": (user.auto_delete_in_days|int) if user.auto_delete_in_days is defined and user.auto_delete_in_days is not none else none,
+    "status_emoji": (user.status_emoji|default("", true))|string,
+    "support_url_admin": ((_admin.support_url|default("", true)) if _admin else "")|string,
+    "profile_title": ((_admin.profile_title|default("", true)) if _admin else "")|string,
+    "update_interval": (user.update_interval|int) if user.update_interval is defined and user.update_interval is not none else none,
+    "sub_updated_at": (user.sub_updated_at|string) if user.sub_updated_at is defined and user.sub_updated_at else none
+  },
+  "links": _links,
+  "apps": _apps,
+  "announce": (announce|default("", true))|string,
+  "announce_url": (announce_url|default("", true))|string
+}|tojson }}<!--
+{% endif %}
+--></script>
+
+<script>
+/*__QR_JS__*/
+</script>
+<script>
+/*__ASSETS_JS__*/
+</script>
+<script>
+/*__CORE_JS__*/
+</script>
+</body>
+</html>
