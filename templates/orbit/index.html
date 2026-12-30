@@ -423,6 +423,64 @@ body[data-nav="detail"] .app-actions,body[data-nav="detail"] .config-actions{dis
 @media (min-width:960px){.formats-card{grid-column:span 12}}
 .formats-card{order:6}
 
+
+/* ---------- usage ranges / connect flow / copy-all ---------- */
+.range-toggle{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;
+  margin-bottom:12px}
+.range-toggle::-webkit-scrollbar{display:none}
+.range-toggle button{flex:1 0 auto;white-space:nowrap;padding:6px 14px}
+.usage-empty{padding:56px 10px}
+.apps-hint{color:var(--muted);font-size:13.5px;margin:-8px 0 14px}
+.device-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));
+  gap:9px;margin-bottom:16px}
+.device-tile{display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:14px 6px 11px;border-radius:16px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--muted);font-size:13.5px;font-weight:650;
+  transition:transform .15s ease,border-color .15s ease,color .15s ease}
+.device-tile:active{transform:scale(.96)}
+.device-tile-icon{width:40px;height:40px;display:grid;place-items:center;
+  border-radius:12px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.device-tile-icon svg{width:23px;height:23px}
+.device-tile.is-active{color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 60%,transparent);
+  background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.device-tile.is-active .device-tile-icon{background:var(--accent);color:var(--on-accent)}
+.recommended-badge{display:inline-block;padding:1px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:750;vertical-align:2px;margin-inline-start:4px;
+  color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);
+  background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.app-connect{width:100%;display:flex;flex-direction:column;gap:8px;
+  padding-inline-start:64px}
+.app-add-btn{padding:13px 18px;border-radius:15px;font-size:15.5px}
+.app-secondary{display:flex;gap:8px}
+.app-secondary .btn{flex:1}
+.guide-toggle.is-open{border-color:var(--accent);color:var(--accent)}
+.app-guide{width:100%;margin-top:4px;padding:14px 16px;border-radius:16px;
+  background:var(--surface-2);border:1px solid var(--border)}
+.guide-steps{margin:0;padding-inline-start:22px;display:flex;
+  flex-direction:column;gap:9px;font-size:14px}
+.guide-copy{margin-top:12px}
+.guide-tip{margin:12px 0 0;padding:10px 13px;border-radius:12px;font-size:13.5px;
+  color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);
+  background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+.app-guide-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.detail-extra{margin-top:10px}
+.detail-extra .guide-toggle{width:100%;padding:13px 18px;border-radius:15px}
+.copy-all-btn{flex:0 0 auto}
+.configs-toggle{margin-top:12px;border-radius:15px;padding:12px 18px}
+body[data-nav="detail"] .app-connect,body[data-nav="detail"] .app-guide{display:none}
+@media (max-width:760px){
+  .app-connect{padding-inline-start:0}
+  .device-tiles{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+}
+/* themes set .app-item{flex-wrap:nowrap}; connect flow needs wrap */
+body .app-list .app-item{flex-wrap:wrap}
+.app-connect{flex:1 1 100%}
+.app-guide{flex:1 1 100%}
+html[data-theme="orbit"] .app-connect{padding-inline-start:0}
+html[data-theme="orbit"] .app-secondary{flex-wrap:wrap}
+html[data-theme="orbit"] .app-connect,html[data-theme="orbit"] .app-guide{flex:0 0 auto;width:100%}
+
 /* Indigo (v4) — deep indigo, sticky pill navigation, ring hero,
    servers/apps as horizontal scroll-snap cards. */
 :root{--accent:#a5b4fc;--accent-2:#c4b5fd;--on-accent:#1e1b4b;--ring-size:200px;
@@ -736,25 +794,30 @@ body[data-expiry="none"] .stat-days{display:none}
     <section class="card usage-card" id="usageCard" data-tab-panel="home" aria-labelledby="usageTitle">
       <div class="card-head">
         <h2 id="usageTitle" data-i18n="usageTitle">نمودار مصرف</h2>
-        <div class="range-toggle" role="group" aria-label="Usage range">
-          <button type="button" id="usageDayBtn" data-i18n="rangeDay">روز</button>
-          <button type="button" id="usageWeekBtn" data-i18n="rangeWeek">هفته</button>
-        </div>
+      </div>
+      <div class="range-toggle" role="group" aria-label="Usage range">
+        <button type="button" id="usageRangeBtn-1h" data-i18n="range1h">۱ ساعت</button>
+        <button type="button" id="usageRangeBtn-12h" data-i18n="range12h">۱۲ ساعت</button>
+        <button type="button" id="usageRangeBtn-24h" data-i18n="range24h">۲۴ ساعت</button>
+        <button type="button" id="usageRangeBtn-7d" data-i18n="range7d">۷ روز</button>
+        <button type="button" id="usageRangeBtn-30d" data-i18n="range30d">۳۰ روز</button>
+        <button type="button" id="usageRangeBtn-90d" data-i18n="range90d">۹۰ روز</button>
       </div>
       <p class="usage-total" id="usageNote"></p>
       <div class="chart-wrap">
         <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
-        <p class="empty" id="usageEmpty" data-i18n="usageEmpty">دادهٔ مصرف روزانه در دسترس نیست.</p>
+        <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
       </div>
     </section>
 
     <!-- ===== Apps ===== -->
     <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
       <div class="card-head">
-        <h2 id="appsTitle" data-i18n="appsTitle">برنامه‌ها</h2>
+        <h2 id="appsTitle" data-i18n="appsTitle">اتصال به سرویس</h2>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <div class="chips" id="osChips" role="group" aria-label="Platform"></div>
+      <p class="apps-hint" data-i18n="appsHint">دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.</p>
+      <div class="device-tiles" id="osChips" role="group" aria-label="Platform"></div>
       <ul class="app-list" id="appList"></ul>
       <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
     </section>
@@ -764,12 +827,14 @@ body[data-expiry="none"] .stat-days{display:none}
       <div class="card-head">
         <h2 id="configsTitle" data-i18n="configsTitle">سرورها</h2>
         <span class="card-head-note" id="configsCount"></span>
+        <button class="btn btn-small copy-all-btn" id="copyAllBtn" type="button" data-i18n="copyAll">کپی همه</button>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
       <div class="search-row">
         <input id="configSearch" type="search" autocomplete="off">
       </div>
       <ul class="config-list" id="configList"></ul>
+      <button class="btn btn-block configs-toggle" id="configsToggle" type="button" hidden></button>
       <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
     </section>
   </main>
@@ -809,6 +874,7 @@ body[data-expiry="none"] .stat-days{display:none}
     </div>
     <p class="detail-sub" id="detailSub"></p>
     <div class="detail-actions" id="detailActions"></div>
+    <div class="detail-extra" id="detailExtra"></div>
   </div>
 </div>
 
@@ -1281,11 +1347,17 @@ var PG_ASSETS = {
       subLink: "لینک اشتراک", copy: "کپی", copied: "کپی شد ✓",
       copyFailed: "کپی انجام نشد؛ دستی کپی کنید.",
       subHint: "این لینک را در برنامهٔ خود وارد کنید تا همهٔ سرورها به‌صورت خودکار به‌روز شوند.",
-      usageTitle: "نمودار مصرف", usageEmpty: "دادهٔ مصرف در دسترس نیست.",
-      rangeDay: "روز", rangeWeek: "هفته", usageRangeTotal: "مصرف این بازه: {v}", appsTitle: "برنامه‌ها",
+      usageTitle: "نمودار مصرف", usageEmpty: "برای این بازه داده‌ای نیست",
+      range1h: "۱ ساعت", range12h: "۱۲ ساعت", range24h: "۲۴ ساعت",
+      range7d: "۷ روز", range30d: "۳۰ روز", range90d: "۹۰ روز",
+      usageEmptyRange: "برای این بازه داده‌ای نیست",
+      usageRangeTotal: "مصرف این بازه: {v}", appsTitle: "اتصال به سرویس",
+      appsHint: "دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.",
       appsEmpty: "برنامه‌ای برای این سیستم‌عامل نیست.",
       configsTitle: "سرورها", configsEmpty: "سروری یافت نشد.",
-      searchPlaceholder: "جستجو در سرورها…", importApp: "افزودن اشتراک",
+      searchPlaceholder: "جستجو در سرورها…", importApp: "افزودن اشتراک به برنامه",
+      copyAll: "کپی همه", showAllServers: "نمایش همهٔ سرورها ({n})",
+      hideServers: "بستن لیست سرورها", manualGuide: "آموزش دستی",
       download: "دانلود برنامه", downloadConf: "دانلود .conf",
       qrTooLong: "این کانفیگ برای QR بیش از حد طولانی است؛ از دکمهٔ کپی استفاده کنید.",
       tabHome: "خانه", tabServers: "سرورها", tabApps: "برنامه‌ها",
@@ -1317,7 +1389,14 @@ var PG_ASSETS = {
       autoDeleteLabel: "حذف خودکار", autoDeleteDays: "{n} روز پس از انقضا",
       nextPlanTraffic: "حجم {v}", nextPlanDays: "{n} روز",
       nextPlanAddRemaining: "حجم باقی‌مانده اضافه می‌شود",
-      preferredFormat: "فرمت پیشنهادی"
+      preferredFormat: "فرمت پیشنهادی",
+      guideStep1: "{app} را دانلود و نصب کن.",
+      guideStep2: "دکمهٔ «افزودن اشتراک به برنامه» را بزن. اگر اضافه نشد، لینک اشتراک را کپی کن و در برنامه از بخش افزودن اشتراک، گزینهٔ وارد کردن از کلیپ‌بورد (Import from clipboard) را انتخاب کن.",
+      guideStep3: "در برنامه، اشتراک را به‌روز کن (دکمهٔ Update یا آیکن تازه‌سازی کنار اشتراک).",
+      guideStep4: "یک سرور از لیست انتخاب کن.",
+      guideStep5: "دکمهٔ اتصال را بزن. اگر وصل نشد، یک سرور دیگر را امتحان کن.",
+      guideTip: "نکته: اگر اتصال قطع شد یا سرورهای جدید آمدند، روزی یک بار اشتراک را در برنامه به‌روز کن.",
+      copySubLink: "کپی لینک اشتراک"
     },
     en: {
       support: "Support", refresh: "Refresh", retry: "Retry",
@@ -1327,11 +1406,17 @@ var PG_ASSETS = {
       subLink: "Subscription link", copy: "Copy", copied: "Copied ✓",
       copyFailed: "Copy failed; please copy manually.",
       subHint: "Import this link into your app so every server stays up to date automatically.",
-      usageTitle: "Usage chart", usageEmpty: "Usage data is not available.",
-      rangeDay: "Day", rangeWeek: "Week", usageRangeTotal: "Usage in this range: {v}", appsTitle: "Apps",
+      usageTitle: "Usage chart", usageEmpty: "No data for this range",
+      range1h: "1 hour", range12h: "12 hours", range24h: "24 hours",
+      range7d: "7 days", range30d: "30 days", range90d: "90 days",
+      usageEmptyRange: "No data for this range",
+      usageRangeTotal: "Usage in this range: {v}", appsTitle: "Connect",
+      appsHint: "Pick your device and add the subscription to the app.",
       appsEmpty: "No apps for this platform.",
       configsTitle: "Servers", configsEmpty: "No servers found.",
-      searchPlaceholder: "Search servers…", importApp: "Add subscription",
+      searchPlaceholder: "Search servers…", importApp: "Add subscription to app",
+      copyAll: "Copy all", showAllServers: "Show all servers ({n})",
+      hideServers: "Hide server list", manualGuide: "Manual guide",
       download: "Download app", downloadConf: "Download .conf",
       qrTooLong: "This config is too long for a QR code; use the copy button instead.",
       tabHome: "Home", tabServers: "Servers", tabApps: "Apps",
@@ -1365,12 +1450,33 @@ var PG_ASSETS = {
       autoDeleteLabel: "Auto-delete", autoDeleteDays: "{n} days after expiry",
       nextPlanTraffic: "{v} data", nextPlanDays: "{n} days",
       nextPlanAddRemaining: "remaining traffic carries over",
-      preferredFormat: "Preferred format"
+      preferredFormat: "Preferred format",
+      guideStep1: "Download and install {app}.",
+      guideStep2: "Tap \u201cAdd subscription to app\u201d. If nothing is added, copy the subscription link and use Import from clipboard in the app\u2019s add-subscription menu.",
+      guideStep3: "Update the subscription in the app (the Update button or refresh icon next to it).",
+      guideStep4: "Pick a server from the list.",
+      guideStep5: "Tap connect. If it does not connect, try another server.",
+      guideTip: "Tip: if the connection drops or new servers arrive, update the subscription in the app once a day.",
+      copySubLink: "Copy subscription link"
     }
   };
   var PLATFORM_LABELS = {
-    android: "Android", ios: "iOS", windows: "Windows",
-    macos: "macOS", linux: "Linux", other: "Other"
+    fa: { android: "اندروید", ios: "آیفون", windows: "ویندوز",
+          macos: "مک", linux: "لینوکس", other: "سایر" },
+    en: { android: "Android", ios: "iPhone", windows: "Windows",
+          macos: "macOS", linux: "Linux", other: "Other" }
+  };
+  function platformLabel(p) {
+    return (PLATFORM_LABELS[lang] && PLATFORM_LABELS[lang][p]) ||
+      PLATFORM_LABELS.en[p] || p;
+  }
+  var PLATFORM_ICONS = {
+    android: '<rect x="6" y="8" width="12" height="10" rx="2"/><path d="M8 8l-1.6-2.6M16 8l1.6-2.6"/><path d="M9.5 21v-3M14.5 21v-3M9.8 12.5h.01M14.2 12.5h.01"/>',
+    ios: '<path d="M12 7.5c.9-1.9 2.6-3 4.5-3 0 2-1 3.8-2.7 4.6-1.1.5-2.4.4-3.3-.2"/><path d="M15.8 8.2c2.4 0 4.2 1.8 4.2 4.4 0 4-2.9 8.4-4.9 8.4-1 0-1.6-.6-3.1-.6s-2 .6-3 .6c-2 0-5-4.6-5-8.6C4 9.8 5.9 8.2 8.2 8.2c1.3 0 2 .7 3.8.7s2.5-.7 3.8-.7Z"/>',
+    windows: '<path d="M4 5.5 11 4.5v7H4ZM12.5 4.3 20 3.2v8.3h-7.5ZM4 13h7v7l-7-1ZM12.5 13H20v8.3l-7.5-1.1Z"/>',
+    macos: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19.5h19"/>',
+    linux: '<circle cx="12" cy="8" r="4.5"/><path d="M7 21c0-4 2.2-6.5 5-6.5S17 17 17 21"/><path d="M10.2 7.6h.01M13.8 7.6h.01"/>',
+    other: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M9 15h6"/>'
   };
 
   /* ---------------- small helpers ---------------- */
@@ -1472,8 +1578,25 @@ var PG_ASSETS = {
     autoDelete: null, formatsEnabled: null
   };
   var panelAppsLoaded = false;
-  var usageRange = "day";            // "day" = hourly 24h, "week" = daily 7d
+  /* Panel /usage periods (PasarGuard Period enum: minute/hour/day/month).
+     1h uses minute buckets (recorded every 10 min), 12h/24h hourly,
+     7d/30d/90d daily. */
+  var USAGE_RANGES = [
+    { id: "1h", period: "minute", ms: 36e5, points: 6 },
+    { id: "12h", period: "hour", ms: 12 * 36e5, points: 12 },
+    { id: "24h", period: "hour", ms: 24 * 36e5, points: 24 },
+    { id: "7d", period: "day", ms: 7 * 864e5, points: 7 },
+    { id: "30d", period: "day", ms: 30 * 864e5, points: 30 },
+    { id: "90d", period: "day", ms: 90 * 864e5, points: 90 }
+  ];
+  function usageRangeDef(id) {
+    for (var i = 0; i < USAGE_RANGES.length; i++)
+      if (USAGE_RANGES[i].id === id) return USAGE_RANGES[i];
+    return USAGE_RANGES[2];
+  }
+  var usageRange = "24h";
   var usageCache = {};               // range -> points (panel /usage)
+  var configsExpanded = false;
   /* Each theme has its own navigation model (v4):
      scroll = single page (bento), segmented = top tabs (aurora),
      detail = list rows open detail sheets (midnight),
@@ -1555,7 +1678,7 @@ var PG_ASSETS = {
      {url_b64} base64, {name} encoded profile name. */
   var DEFAULT_APPS = [
     /* Android */
-    { name: "v2rayNG", platform: "android", iconKey: "v2rayng",
+    { name: "v2rayNG", platform: "android", iconKey: "v2rayng", recommended: true,
       descFa: "اندروید · کلاینت Xray", descEn: "Android · Xray client",
       importUrl: "v2rayng://install-sub?url={url}&name={name}",
       downloadUrl: "https://github.com/2dust/v2rayNG/releases" },
@@ -1576,7 +1699,7 @@ var PG_ASSETS = {
       importUrl: "nekobox://install-sub?url={url}&name={name}",
       downloadUrl: "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases" },
     /* iOS */
-    { name: "Streisand", platform: "ios", iconKey: "streisand",
+    { name: "Streisand", platform: "ios", iconKey: "streisand", recommended: true,
       descFa: "آیفون · Xray و sing-box", descEn: "iPhone · Xray & sing-box",
       importUrl: "streisand://import/{url_raw}#{name}",
       downloadUrl: "https://apps.apple.com/app/streisand/id6450534064" },
@@ -1601,7 +1724,7 @@ var PG_ASSETS = {
       importUrl: "v2box://install-sub?url={url}&name={name}",
       downloadUrl: "https://apps.apple.com/app/v2box-v2ray-client/id6446814690" },
     /* Windows */
-    { name: "v2rayN", platform: "windows", iconKey: "v2rayn",
+    { name: "v2rayN", platform: "windows", iconKey: "v2rayn", recommended: true,
       descFa: "ویندوز · کلاینت Xray", descEn: "Windows · Xray client",
       importUrl: "v2rayn://install-sub?url={url}&name={name}",
       downloadUrl: "https://github.com/2dust/v2rayN/releases" },
@@ -1614,7 +1737,7 @@ var PG_ASSETS = {
       importUrl: "sn://subscription?url={url}&name={name}",
       downloadUrl: "https://github.com/MatsuriDayo/nekoray/releases" },
     /* macOS */
-    { name: "Streisand", platform: "macos", iconKey: "streisand",
+    { name: "Streisand", platform: "macos", iconKey: "streisand", recommended: true,
       descFa: "مک · Xray و sing-box", descEn: "Mac · Xray & sing-box",
       importUrl: "streisand://import/{url_raw}#{name}",
       downloadUrl: "https://apps.apple.com/app/streisand/id6450534064" },
@@ -1651,6 +1774,7 @@ var PG_ASSETS = {
           name: a.name, platform: a.platform, description: "",
           descFa: a.descFa, descEn: a.descEn, iconKey: a.iconKey,
           color: a.color || "", importUrl: a.importUrl,
+          recommended: !!a.recommended, fromPanel: false,
           downloadUrl: a.downloadUrl, icon: ""
         });
     });
@@ -1940,7 +2064,7 @@ var PG_ASSETS = {
         tutorialUrl: tutorialUrl, tutorialText: tutorialText,
         preferredFormat: String(pick(item, ["preferred_format",
           "preferredFormat", "format", "subscription_format"]) || ""),
-        recommended: !!(item.recommended || item.is_recommended)
+        recommended: !!(item.recommended || item.is_recommended), fromPanel: true
       });
     });
     if (apps.length) { state.apps = apps; panelAppsLoaded = true; return true; }
@@ -1990,14 +2114,13 @@ var PG_ASSETS = {
       });
     }
     points.sort(function (a, b) { return a.t - b.t; });
-    if (points.length >= 2) { state.usage = points.slice(-48); return true; }
+    if (points.length >= 2) { state.usage = points.slice(-120); return true; }
     return false;
   }
   function usageUrl(range) {
-    var now = new Date();
-    var start = new Date(now.getTime() -
-      (range === "day" ? 24 * 36e5 : 7 * 864e5));
-    return subBase() + "/usage?period=" + (range === "day" ? "hour" : "day") +
+    var def = usageRangeDef(range), now = new Date();
+    var start = new Date(now.getTime() - def.ms);
+    return subBase() + "/usage?period=" + def.period +
       "&start=" + encodeURIComponent(start.toISOString()) +
       "&end=" + encodeURIComponent(now.toISOString());
   }
@@ -2007,23 +2130,19 @@ var PG_ASSETS = {
     return fetchJson(usageUrl(range)).then(function (d) {
       var ok = normalizeUsage(d);
       if (ok) usageCache[range] = state.usage;
+      else state.usage = [];
       return ok;
-    }).catch(function () { return false; });
+    }).catch(function () { state.usage = []; return false; });
   }
 
   function loadDemoUsage(range) {
     var GB = 1024 * 1024 * 1024, now = Date.now(), usage = [];
-    if (range === "day") {
-      for (var h = 23; h >= 0; h--)
-        usage.push({ date: new Date(now - h * 36e5).toISOString(),
-          used_traffic: Math.round(0.09 * GB *
-            (1 + 0.7 * Math.sin(h / 3.1) + (h % 4) * 0.12)) });
-    } else {
-      for (var i = 6; i >= 0; i--)
-        usage.push({ date: new Date(now - i * 864e5).toISOString(),
-          used_traffic: Math.round(0.9 * GB *
-            (1 + 0.55 * Math.sin(i / 2.3) + (i % 3) * 0.18)) });
-    }
+    var def = usageRangeDef(range), step = def.ms / def.points;
+    var base = def.period === "day" ? 0.9 : def.period === "hour" ? 0.09 : 0.02;
+    for (var i = def.points - 1; i >= 0; i--)
+      usage.push({ date: new Date(now - i * step).toISOString(),
+        used_traffic: Math.round(base * GB *
+          (1 + 0.55 * Math.sin(i / 2.3) + (i % 3) * 0.18)) });
     normalizeUsage(usage);
   }
 
@@ -2115,9 +2234,9 @@ var PG_ASSETS = {
     var jobs = [
       fetchJson(base + "/info").then(function (d) { applyPayload(d); return "info"; }),
       fetchUsage(usageRange).then(function (ok) {
-        if (!ok && usageRange === "day") {
-          usageRange = "week";
-          return fetchUsage("week");
+        if (!ok && usageRange === "24h") {
+          usageRange = "7d";
+          return fetchUsage("7d");
         }
         return ok;
       }).then(function () { return "usage"; })
@@ -2312,6 +2431,41 @@ var PG_ASSETS = {
       .replace(/\{name\}/gi, encodeURIComponent(state.username || "PasarGuard"));
     return safeUrl(url, true);
   }
+  /* Manual guide, written by us generically per app. Panel-provided
+     tutorial_url / tutorial_markdown takes precedence over this. */
+  function guideNode(app) {
+    var box = document.createElement("div");
+    box.className = "app-guide";
+    box.hidden = true;
+    if (app.tutorialText) {
+      var p = document.createElement("p");
+      p.className = "app-guide-text";
+      p.textContent = app.tutorialText;
+      box.appendChild(p);
+      return box;
+    }
+    var ol = document.createElement("ol");
+    ol.className = "guide-steps";
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var li = document.createElement("li");
+      li.textContent = t("guideStep" + n).replace("{app}", app.name);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-small guide-copy";
+    copyBtn.textContent = t("copySubLink");
+    copyBtn.addEventListener("click", function () {
+      if (state.subUrl) copyText(state.subUrl);
+    });
+    box.appendChild(copyBtn);
+    var tip = document.createElement("p");
+    tip.className = "guide-tip";
+    tip.textContent = t("guideTip");
+    box.appendChild(tip);
+    return box;
+  }
   function renderApps() {
     withDefaultApps();
     var platforms = [];
@@ -2320,27 +2474,40 @@ var PG_ASSETS = {
     });
     var order = ["android", "ios", "windows", "macos", "linux", "other"];
     platforms.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-    if (osFilter === null) {
+    if (osFilter === null || platforms.indexOf(osFilter) === -1) {
       var detected = detectOs();
-      osFilter = platforms.indexOf(detected) !== -1 ? detected : "all";
+      osFilter = platforms.indexOf(detected) !== -1 ? detected : platforms[0];
     }
+    /* device picker tiles */
     var chips = $("osChips");
     chips.innerHTML = "";
-    if (platforms.length > 1) {
-      ["all"].concat(platforms).forEach(function (p) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (osFilter === p ? " is-active" : "");
-        btn.textContent = p === "all" ? t("allPlatforms") : (PLATFORM_LABELS[p] || p);
-        btn.setAttribute("aria-pressed", osFilter === p ? "true" : "false");
-        btn.addEventListener("click", function () { osFilter = p; renderApps(); });
-        chips.appendChild(btn);
-      });
-    }
+    platforms.forEach(function (p) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "device-tile" + (osFilter === p ? " is-active" : "");
+      btn.setAttribute("aria-pressed", osFilter === p ? "true" : "false");
+      btn.innerHTML = '<span class="device-tile-icon" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        (PLATFORM_ICONS[p] || PLATFORM_ICONS.other) + "</svg></span>" +
+        "<span>" + esc(platformLabel(p)) + "</span>";
+      btn.addEventListener("click", function () { osFilter = p; renderApps(); });
+      chips.appendChild(btn);
+    });
     var list = $("appList");
     list.innerHTML = "";
     var shown = state.apps.filter(function (a) {
-      return osFilter === "all" || !a.platform || a.platform === osFilter;
+      return !a.platform || a.platform === osFilter;
+    });
+    /* A panel-marked recommended app wins over the catalog default. */
+    var panelRecommended = shown.some(function (a) {
+      return a.fromPanel && a.recommended;
+    });
+    shown.forEach(function (a) {
+      a._recommended = !!a.recommended && (a.fromPanel || !panelRecommended);
+    });
+    shown.sort(function (a, b) {
+      return (b._recommended ? 1 : 0) - (a._recommended ? 1 : 0);
     });
     $("appsEmpty").hidden = shown.length > 0;
     var homeAppsNote = $("homeAppsNote");
@@ -2358,48 +2525,17 @@ var PG_ASSETS = {
           esc(app.name.charAt(0).toUpperCase()) + "</span>";
       var sub = (lang === "fa" ? (app.descFa || app.description)
                                : (app.descEn || app.description)) ||
-        (app.platform ? PLATFORM_LABELS[app.platform] : "");
-      if (app.recommended) sub = (sub ? sub + " · " : "") + "★ " + t("recommended");
+        (app.platform ? platformLabel(app.platform) : "");
       if (app.preferredFormat)
         sub = (sub ? sub + " · " : "") + t("preferredFormat") + ": " +
           app.preferredFormat;
       li.innerHTML = iconHtml +
-        '<span class="app-meta"><strong>' + esc(app.name) + "</strong>" +
-        (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>" +
-        '<span class="app-actions"></span>';
-      var actions = li.querySelector(".app-actions");
+        '<span class="app-meta"><strong>' + esc(app.name) +
+        (app._recommended
+          ? ' <span class="recommended-badge">' + esc(t("recommended")) + "</span>"
+          : "") + "</strong>" +
+        (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>";
       var imp = importUrlFor(app);
-      if (imp) {
-        var a1 = document.createElement("a");
-        a1.className = "btn btn-primary btn-small";
-        a1.href = imp;
-        a1.textContent = t("importApp");
-        actions.appendChild(a1);
-      }
-      if (app.downloadUrl) {
-        var a2 = document.createElement("a");
-        a2.className = "btn btn-small";
-        a2.href = app.downloadUrl;
-        a2.target = "_blank"; a2.rel = "noopener noreferrer";
-        a2.textContent = t("download");
-        actions.appendChild(a2);
-      }
-      if (app.tutorialUrl || app.tutorialText) {
-        var a3 = document.createElement(app.tutorialUrl ? "a" : "button");
-        a3.className = "btn btn-small";
-        a3.textContent = "▶ " + t("tutorial");
-        if (app.tutorialUrl) {
-          a3.href = app.tutorialUrl;
-          a3.target = "_blank"; a3.rel = "noopener noreferrer";
-        } else {
-          a3.type = "button";
-          a3.addEventListener("click", function () {
-            openDetail(t("tutorial") + " · " + app.name,
-              app.tutorialText, []);
-          });
-        }
-        actions.appendChild(a3);
-      }
       if (navMode === "detail") {
         li.tabIndex = 0; li.setAttribute("role", "button");
         var chev = document.createElement("span");
@@ -2413,18 +2549,76 @@ var PG_ASSETS = {
             href: app.downloadUrl, external: true });
           if (app.tutorialUrl) acts.push({ label: "▶ " + t("tutorial"),
             href: app.tutorialUrl, external: true });
-          else if (app.tutorialText) acts.push({ label: "▶ " + t("tutorial"),
-            onClick: function () {
-              openDetail(t("tutorial") + " · " + app.name,
-                app.tutorialText, []);
-            } });
-          openDetail(app.name, sub, acts);
+          var extra = null;
+          if (!app.tutorialUrl) {
+            extra = document.createElement("div");
+            var guide = guideNode(app);
+            var toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "btn guide-toggle";
+            toggle.textContent = t("manualGuide");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.addEventListener("click", function () {
+              guide.hidden = !guide.hidden;
+              toggle.setAttribute("aria-expanded", guide.hidden ? "false" : "true");
+            });
+            extra.appendChild(toggle);
+            extra.appendChild(guide);
+          }
+          openDetail(app.name, sub, acts, extra);
         };
         li.addEventListener("click", openApp);
         li.addEventListener("keydown", function (e) {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openApp(); }
         });
+        list.appendChild(li);
+        return;
       }
+      var connect = document.createElement("div");
+      connect.className = "app-connect";
+      if (imp) {
+        var a1 = document.createElement("a");
+        a1.className = "btn btn-primary btn-block app-add-btn";
+        a1.href = imp;
+        a1.textContent = "+ " + t("importApp");
+        connect.appendChild(a1);
+      }
+      var secondary = document.createElement("div");
+      secondary.className = "app-secondary";
+      if (app.downloadUrl) {
+        var a2 = document.createElement("a");
+        a2.className = "btn btn-small";
+        a2.href = app.downloadUrl;
+        a2.target = "_blank"; a2.rel = "noopener noreferrer";
+        a2.textContent = t("download");
+        secondary.appendChild(a2);
+      }
+      var guide = null;
+      if (app.tutorialUrl) {
+        var a3 = document.createElement("a");
+        a3.className = "btn btn-small";
+        a3.textContent = "▶ " + t("tutorial");
+        a3.href = app.tutorialUrl;
+        a3.target = "_blank"; a3.rel = "noopener noreferrer";
+        secondary.appendChild(a3);
+      } else {
+        guide = guideNode(app);
+        var toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "btn btn-small guide-toggle";
+        toggleBtn.textContent = t("manualGuide");
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.addEventListener("click", function () {
+          guide.hidden = !guide.hidden;
+          toggleBtn.setAttribute("aria-expanded",
+            guide.hidden ? "false" : "true");
+          toggleBtn.classList.toggle("is-open", !guide.hidden);
+        });
+        secondary.appendChild(toggleBtn);
+      }
+      if (secondary.children.length) connect.appendChild(secondary);
+      li.appendChild(connect);
+      if (guide) li.appendChild(guide);
       list.appendChild(li);
     });
   }
@@ -2466,7 +2660,18 @@ var PG_ASSETS = {
     var homeServersNote = $("homeServersNote");
     if (homeServersNote) homeServersNote.textContent = state.links.length
       ? fmtNum(state.links.length) + " " + t("serversCount") : "";
-    shown.forEach(function (cfg) {
+    var capped = !query && !configsExpanded && shown.length > 5;
+    var visible = capped ? shown.slice(0, 5) : shown;
+    var toggleBtn = $("configsToggle");
+    if (toggleBtn) {
+      toggleBtn.hidden = !!query || shown.length <= 5;
+      toggleBtn.textContent = configsExpanded
+        ? t("hideServers")
+        : t("showAllServers").replace("{n}", fmtNum(shown.length));
+      toggleBtn.setAttribute("aria-expanded",
+        configsExpanded ? "true" : "false");
+    }
+    visible.forEach(function (cfg) {
       var li = document.createElement("li");
       li.className = "config-item";
       li.innerHTML =
@@ -2532,21 +2737,23 @@ var PG_ASSETS = {
     var canvas = $("usageChart"), empty = $("usageEmpty");
     var points = state.usage;
     var usageCard = $("usageCard");
+    if (usageCard) usageCard.hidden = false;
+    USAGE_RANGES.forEach(function (r) {
+      var btn = $("usageRangeBtn-" + r.id);
+      if (!btn) return;
+      btn.classList.toggle("is-active", usageRange === r.id);
+      btn.setAttribute("aria-pressed", usageRange === r.id ? "true" : "false");
+    });
     if (!points || points.length < 2) {
-      if (usageCard) usageCard.hidden = true;
       canvas.hidden = true; empty.hidden = false;
+      empty.textContent = t("usageEmptyRange");
       $("usageNote").textContent = "";
       return;
     }
-    if (usageCard) usageCard.hidden = false;
     canvas.hidden = false; empty.hidden = true;
     var rangeTotal = points.reduce(function (a, p) { return a + p.v; }, 0);
     $("usageNote").textContent = t("usageRangeTotal")
       .replace("{v}", fmtBytes(rangeTotal));
-    $("usageDayBtn").classList.toggle("is-active", usageRange === "day");
-    $("usageWeekBtn").classList.toggle("is-active", usageRange === "week");
-    $("usageDayBtn").setAttribute("aria-pressed", usageRange === "day");
-    $("usageWeekBtn").setAttribute("aria-pressed", usageRange === "week");
     canvas.setAttribute("aria-label", t("chartLabel"));
     var dpr = window.devicePixelRatio || 1;
     var width = canvas.clientWidth || canvas.parentElement.clientWidth || 320;
@@ -2586,10 +2793,12 @@ var PG_ASSETS = {
       if (i === 0) ctx.moveTo(x(i), y(p.v)); else ctx.lineTo(x(i), y(p.v));
     });
     ctx.strokeStyle = grad; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.stroke();
-    ctx.fillStyle = accent;
-    points.forEach(function (p, i) {
-      ctx.beginPath(); ctx.arc(x(i), y(p.v), 3, 0, Math.PI * 2); ctx.fill();
-    });
+    if (points.length <= 31) {
+      ctx.fillStyle = accent;
+      points.forEach(function (p, i) {
+        ctx.beginPath(); ctx.arc(x(i), y(p.v), 3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
     /* labels: max value + first/mid/last dates */
     ctx.fillStyle = muted;
     ctx.font = "12px " + (styles.getPropertyValue("--font") || "sans-serif");
@@ -2597,7 +2806,7 @@ var PG_ASSETS = {
     ctx.fillText(fmtBytes(max), lang === "fa" ? width - padR : padL, 12);
     ctx.textAlign = "center";
     [0, Math.floor((points.length - 1) / 2), points.length - 1].forEach(function (i) {
-      var lbl = usageRange === "day"
+      var lbl = usageRangeDef(usageRange).period !== "day"
         ? new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-GB",
             { hour: "2-digit", minute: "2-digit" }).format(new Date(points[i].t))
         : fmtDateShort(new Date(points[i].t));
@@ -2775,7 +2984,7 @@ var PG_ASSETS = {
   function closeQr() { $("qrModal").hidden = true; }
 
   /* ---------- detail sheet (midnight) ---------- */
-  function openDetail(title, sub, actions) {
+  function openDetail(title, sub, actions, extra) {
     $("detailTitle").textContent = title || "";
     $("detailSub").textContent = sub || "";
     var box = $("detailActions");
@@ -2793,6 +3002,11 @@ var PG_ASSETS = {
       }
       box.appendChild(el);
     });
+    var extraBox = $("detailExtra");
+    if (extraBox) {
+      extraBox.innerHTML = "";
+      if (extra) extraBox.appendChild(extra);
+    }
     $("detailSheet").hidden = false;
     $("detailCloseBtn").focus();
   }
@@ -2914,13 +3128,25 @@ var PG_ASSETS = {
       applyMode(); renderChart();
     });
     $("configSearch").addEventListener("input", renderConfigs);
-    [["usageDayBtn", "day"], ["usageWeekBtn", "week"]].forEach(function (pair) {
-      $(pair[0]).addEventListener("click", function () {
-        if (usageRange === pair[1]) return;
-        usageRange = pair[1];
-        fetchUsage(usageRange).then(function () { renderChart(); });
+    USAGE_RANGES.forEach(function (r) {
+      var btn = $("usageRangeBtn-" + r.id);
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        if (usageRange === r.id) return;
+        usageRange = r.id;
+        state.usage = usageCache[r.id] || [];
         renderChart();
+        fetchUsage(r.id).then(function () { renderChart(); });
+        renderChart(); /* demo data loads synchronously */
       });
+    });
+    $("copyAllBtn").addEventListener("click", function () {
+      if (state.links.length)
+        copyText(state.links.map(function (c) { return c.raw; }).join("\n"));
+    });
+    $("configsToggle").addEventListener("click", function () {
+      configsExpanded = !configsExpanded;
+      renderConfigs();
     });
     document.querySelectorAll(".tabbar button[data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
