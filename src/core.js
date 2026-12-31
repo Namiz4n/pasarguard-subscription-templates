@@ -54,7 +54,7 @@
       demoNote: "حالت نمایشی", lastOnline: "آخرین اتصال",
       serversCount: "سرور", ofTotal: "از", percentRemaining: "درصد حجم باقی مانده است",
       chartLabel: "نمودار مصرف", appsCount: "برنامه",
-      noteLabel: "یادداشت", lastIp: "آخرین IP",
+      noteLabel: "یادداشت",
       deviceCapacity: "ظرفیت مجاز دستگاه", lastClient: "آخرین کلاینت",
       relMinute: "{n} دقیقه پیش", relHour: "{n} ساعت پیش",
       relYesterday: "دیروز", relDays: "{n} روز پیش", relWeeks: "{n} هفته پیش",
@@ -113,7 +113,7 @@
       demoNote: "Demo mode", lastOnline: "Last online",
       serversCount: "servers", ofTotal: "of", percentRemaining: "percent of data remaining",
       chartLabel: "Usage chart", appsCount: "apps",
-      noteLabel: "Note", lastIp: "Last IP",
+      noteLabel: "Note",
       deviceCapacity: "Device capacity", lastClient: "Last client",
       relMinute: "{n} min ago", relMinutes: "{n} minutes ago",
       relHour: "{n} hour ago", relHours: "{n} hours ago",
@@ -249,7 +249,7 @@
     username: "", status: "unknown", used: null, limit: null,
     expire: null, onlineAt: null, subUrl: "", announce: "",
     announceUrl: "", supportUrl: "", links: [], apps: [], usage: [],
-    note: "", lastIp: "", lastClient: "", statusEmoji: "",
+    note: "", lastClient: "", statusEmoji: "",
     profileTitle: "", updateInterval: null, hwidLimit: null,
     hwidLimitSet: false,
     deviceCount: null, nextPlan: null, activationDeadline: null,
@@ -274,6 +274,9 @@
   }
   var usageRange = "24h";
   var usageCache = {};               // range -> points (panel /usage)
+  var usageLoaded = {};              // range -> fetch completed (data or empty)
+  var usagePending = {};             // range -> in-flight promise
+  var usageShownRange = null;        // range whose points are on screen
   var configsExpanded = false;
   /* Each theme has its own navigation model (v4):
      scroll = single page (bento), segmented = top tabs (aurora),
@@ -539,22 +542,6 @@
     /* --- extra user fields the panel may provide --- */
     var note = pick(u, ["note", "notes", "comment", "description", "remark"]);
     if (note !== undefined) state.note = String(note).trim();
-    /* Stored last IP only. Panel "ip" is the page visitor's IP
-       (routers/subscription.py passes request.client.host and
-       operation/subscription.py sets user_response.ip = ip), and the
-       DB User has no ip column — the real stored IP lives in
-       user_subscription_updates, which the subscription page never
-       receives. So plain "ip" is deliberately ignored; the row stays
-       hidden until the panel exposes a stored field. */
-    var storedIp = pick(u, ["last_ip", "lastIp", "online_ip", "last_online_ip"]);
-    if (!storedIp) {
-      var updList = pick(u, ["subscription_updates", "updates"]);
-      if (Array.isArray(updList) && updList.length && updList[0])
-        storedIp = pick(updList[0], ["ip", "last_ip"]);
-    }
-    if (storedIp && (/^(\d{1,3}\.){3}\d{1,3}$/.test(String(storedIp).trim()) ||
-        /^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(String(storedIp).trim())))
-      state.lastIp = String(storedIp).trim();
     if (Object.prototype.hasOwnProperty.call(u, "hwid_limit") ||
         Object.prototype.hasOwnProperty.call(u, "hwidLimit")) {
       var hwidRaw = ("hwid_limit" in u) ? u.hwid_limit : u.hwidLimit;
@@ -761,7 +748,7 @@
     if (apps.length) { state.apps = apps; panelAppsLoaded = true; return true; }
     return false;
   }
-  function normalizeUsage(data) {
+  function parseUsage(data) {
     var points = [];
     function addPoint(when, value) {
       var d = parseDate(when), v = toNumber(value);
@@ -805,7 +792,17 @@
       });
     }
     points.sort(function (a, b) { return a.t - b.t; });
-    if (points.length >= 2) { state.usage = points.slice(-120); return true; }
+    return points.length >= 2 ? points.slice(-120) : [];
+  }
+  function normalizeUsage(data) {
+    var points = parseUsage(data);
+    if (points.length >= 2) {
+      state.usage = points;
+      usageShownRange = usageRange;
+      usageCache[usageRange] = points;
+      usageLoaded[usageRange] = true;
+      return true;
+    }
     return false;
   }
   function usageUrl(range) {
@@ -815,15 +812,39 @@
       "&start=" + encodeURIComponent(start.toISOString()) +
       "&end=" + encodeURIComponent(now.toISOString());
   }
-  function fetchUsage(range) {
+  /* Stale-while-revalidate: never clear the chart that is on screen
+     while a fetch is in flight. The empty message may only appear
+     after a completed fetch for that range returned no data; a
+     failed fetch keeps the previous chart. */
+  function fetchUsage(range, force) {
     if (isDemo) { loadDemoUsage(range); return Promise.resolve(true); }
-    if (usageCache[range]) { state.usage = usageCache[range]; return Promise.resolve(true); }
-    return fetchJson(usageUrl(range)).then(function (d) {
-      var ok = normalizeUsage(d);
-      if (ok) usageCache[range] = state.usage;
-      else state.usage = [];
-      return ok;
-    }).catch(function () { state.usage = []; return false; });
+    if (usageCache[range] && !force) {
+      if (usageRange === range) {
+        state.usage = usageCache[range];
+        usageShownRange = range;
+      }
+      return Promise.resolve(true);
+    }
+    if (usagePending[range]) return usagePending[range];
+    var job = fetchJson(usageUrl(range)).then(function (d) {
+      var points = parseUsage(d);
+      usageLoaded[range] = true;
+      if (points.length >= 2) usageCache[range] = points;
+      else delete usageCache[range];
+      if (usageRange === range) {
+        state.usage = points;
+        usageShownRange = range;
+      }
+      return points.length >= 2;
+    }).catch(function () {
+      /* failed fetch: previous chart stays (points branch wins);
+         with nothing on screen the empty message may show */
+      usageLoaded[range] = true;
+      return false;
+    });
+    usagePending[range] = job;
+    job.then(function () { delete usagePending[range]; });
+    return job;
   }
 
   function loadDemoUsage(range) {
@@ -850,7 +871,6 @@
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      last_ip: "203.0.113.45",
       last_client: "v2rayNG/1.10.11 (Android)",
       hwid_limit: 3, registered_devices: 2,
       support_url: "https://t.me/example_support",
@@ -924,8 +944,9 @@
     var base = subBase();
     var jobs = [
       fetchJson(base + "/info").then(function (d) { applyPayload(d); return "info"; }),
-      fetchUsage(usageRange).then(function (ok) {
-        if (!ok && usageRange === "24h") {
+      fetchUsage(usageRange, isRefresh).then(function (ok) {
+        if (!ok && !isRefresh && usageRange === "24h" &&
+            usageLoaded["24h"]) {
           usageRange = "7d";
           return fetchUsage("7d");
         }
@@ -936,6 +957,7 @@
       jobs.push(fetchJson(base + "/links").then(function (d) { normalizeLinks(d); return "links"; }));
     if (!panelAppsLoaded)
       jobs.push(fetchJson(base + "/apps").then(function (d) { normalizeApps(d); return "apps"; }));
+    renderChart(); /* reflect pending usage fetch (dim, keep chart) */
     return Promise.allSettled(jobs).then(function (results) {
       loading = false;
       $("refreshBtn").classList.remove("is-spinning");
@@ -1010,9 +1032,6 @@
     } else {
       $("statOnlineRow").hidden = true;
     }
-    /* last IP: only a stored panel field, never the visitor IP */
-    $("statIpRow").hidden = !state.lastIp;
-    if (state.lastIp) $("statIp").textContent = state.lastIp;
     /* last client, only when the panel provides it */
     $("statClientRow").hidden = !state.lastClient;
     if (state.lastClient) $("statClient").textContent = state.lastClient;
@@ -1420,8 +1439,13 @@
       btn.classList.toggle("is-active", usageRange === r.id);
       btn.setAttribute("aria-pressed", usageRange === r.id ? "true" : "false");
     });
+    var pending = !!usagePending[usageRange];
+    if (usageBlock) usageBlock.classList.toggle("is-loading", pending);
     if (!points || points.length < 2) {
-      canvas.hidden = true; empty.hidden = false;
+      canvas.hidden = true;
+      /* Empty text only after a completed fetch for this range;
+         before that the reserved chart area stays blank. */
+      empty.hidden = !usageLoaded[usageRange];
       empty.textContent = t("usageEmptyRange");
       $("usageNote").textContent = "";
       return;
@@ -1810,9 +1834,18 @@
       btn.addEventListener("click", function () {
         if (usageRange === r.id) return;
         usageRange = r.id;
-        state.usage = usageCache[r.id] || [];
+        if (usageCache[r.id]) {
+          state.usage = usageCache[r.id];
+          usageShownRange = r.id;
+        } else if (usageLoaded[r.id] && !isDemo) {
+          state.usage = [];
+          usageShownRange = r.id;
+        }
+        /* otherwise keep the previous range's chart on screen
+           until the fetch for the new range completes */
+        var job = fetchUsage(r.id);
         renderChart();
-        fetchUsage(r.id).then(function () { renderChart(); });
+        job.then(function () { renderChart(); });
         renderChart(); /* demo data loads synchronously */
       });
     });

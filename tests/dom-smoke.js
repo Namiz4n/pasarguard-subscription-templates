@@ -184,9 +184,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.autoUpdate.hidden === false &&
         els.autoUpdate.textContent.includes("هر ۱۲ ساعت"),
         els.autoUpdate.textContent);
-  check("demo last IP row (stored field)",
-        els.statIpRow.hidden === false &&
-        els.statIp.textContent === "203.0.113.45", els.statIp.textContent);
+  check("no last IP row anywhere",
+        els.statIpRow === undefined && els.statIp === undefined);
   check("demo last client row (friendly UA)",
         els.statClientRow.hidden === false &&
         els.statClient.textContent === "v2rayNG 1.10.11",
@@ -388,7 +387,7 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.usageEmpty.textContent);
   check("note/notice/ip/client/devices hidden when panel gives nothing",
         els["sec-note"].hidden === true && els["sec-notice"].hidden === true &&
-        els.statIpRow.hidden === true && els.statClientRow.hidden === true &&
+        els.statClientRow.hidden === true &&
         els.statDevicesRow.hidden === true);
 
   /* ---------- 5c. bare support, on_hold, empty announce, deadlines ---------- */
@@ -458,7 +457,7 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("last connection online state kept",
         els.statOnline.textContent === "آنلاین", els.statOnline.textContent);
 
-  /* ---------- 5e. last IP/client/capacity defensive fields ---------- */
+  /* ---------- 5e. last client/capacity defensive fields ---------- */
   const embeddedClient = "<!--\n-->" + JSON.stringify({
     user: { username: "cli.user", status: "active", used_traffic: 1,
             data_limit: 0, expire: null, ip: "198.51.100.7",
@@ -470,9 +469,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   els = bootScenario({ search: "", embeddedText: embeddedClient,
                        fetchImpl: () => Promise.reject(new Error("404")) });
   await tick();
-  check("visitor ip ignored, stored update ip shown",
-        els.statIpRow.hidden === false &&
-        els.statIp.textContent === "198.51.100.99", els.statIp.textContent);
+  check("panel ip fields produce no IP row",
+        els.statIpRow === undefined && els.statIp === undefined);
   check("last client from client-update user_agent",
         els.statClientRow.hidden === false &&
         els.statClient.textContent === "Happ 2.5.1",
@@ -509,6 +507,59 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   await tick();
   check("failure shows error banner", els.errorBanner.hidden === false);
 
+
+  /* ---------- 6b. usage chart: no flicker on load/refresh/range ---------- */
+  {
+    const usageResolvers = [];
+    const jsonRes = obj => Promise.resolve({
+      ok: true, text: () => Promise.resolve(JSON.stringify(obj)) });
+    const embedded = JSON.stringify({
+      user: { username: "Flicker", status: "active", used_traffic: 10,
+              data_limit: 0, expire: null,
+              subscription_url: "https://panel.example.com/sub/x" },
+      links: ["vless://uuid@de.example.com:443?security=tls#Germany"],
+      apps: [], announce: "", announce_url: "" }) + "<!--\n-->";
+    els = bootScenario({ search: "", embeddedText: embedded,
+      fetchImpl: url => {
+        if (url.includes("/usage"))
+          return new Promise(res => usageResolvers.push(res));
+        if (url.includes("/info"))
+          return jsonRes({ username: "Flicker", status: "active",
+            used_traffic: 10, data_limit: 0, expire: null,
+            subscription_url: "https://panel.example.com/sub/x" });
+        return jsonRes([]);
+      } });
+    check("initial load: empty message hidden while usage fetch pending",
+          els.usageEmpty.hidden === true);
+    const usageData = { stats: { "1": [
+      { period_start: "2026-12-30T00:00:00Z", total_traffic: 100 },
+      { period_start: "2026-12-30T01:00:00Z", total_traffic: 300 },
+      { period_start: "2026-12-30T02:00:00Z", total_traffic: 200 } ] } };
+    const resolveUsage = obj => usageResolvers.shift()(
+      { ok: true, text: () => Promise.resolve(JSON.stringify(obj)) });
+    resolveUsage(usageData);
+    await tick();
+    check("chart + total shown after usage fetch",
+          els.usageChart.hidden === false && els.usageEmpty.hidden === true &&
+          els.usageNote.textContent.includes("مصرف این بازه"),
+          els.usageNote.textContent);
+    const noteBefore = els.usageNote.textContent;
+    els["usageRangeBtn-7d"]._listeners.click[0]();
+    check("range switch: previous chart + total stay, no empty flash",
+          els.usageChart.hidden === false && els.usageEmpty.hidden === true &&
+          els.usageNote.textContent === noteBefore);
+    resolveUsage(usageData);
+    await tick();
+    els.refreshBtn._listeners.click[0]();
+    check("refresh: chart + total stay while revalidating",
+          els.usageChart.hidden === false && els.usageEmpty.hidden === true &&
+          els.usageNote.textContent === noteBefore);
+    resolveUsage({ stats: {} });
+    await tick();
+    check("empty message only after completed fetch returns no data",
+          els.usageChart.hidden === true && els.usageEmpty.hidden === false);
+  }
+
   /* ---------- 7. v4 navigation models ---------- */
   const coreSrc = fs.readFileSync(path.join(ROOT, "src/core.js"), "utf8");
   const tplSrc = fs.readFileSync(path.join(ROOT, "src/template.html"), "utf8");
@@ -533,13 +584,13 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     !tplSrc.includes("sec-details") && !tplSrc.includes("جزئیات اشتراک") &&
     !coreSrc.includes("renderDetails") && tplSrc.includes("sec-note") &&
     tplSrc.includes("sec-notice"));
-  check("last connection/ip/client/devices grouped in home card",
-    /stat-expiry[\s\S]*?stat-online[\s\S]*?stat-ip[\s\S]*?stat-client[\s\S]*?stat-devices/.test(tplSrc) &&
+  check("last connection/client/devices grouped in home card",
+    /stat-expiry[\s\S]*?stat-online[\s\S]*?stat-client[\s\S]*?stat-devices/.test(tplSrc) &&
     ["1h","12h","24h","7d","30d","90d"].every(r =>
       tplSrc.includes("usageRangeBtn-" + r)) &&
     tplSrc.includes("copyAllBtn") && tplSrc.includes("configsToggle") &&
     tplSrc.includes("device-tiles") && tplSrc.includes("detailExtra") &&
-    tplSrc.includes("statIpRow") &&
+    !tplSrc.includes("statIpRow") && !coreSrc.includes("lastIp") &&
     !coreSrc.includes('pick(u, ["ip"'));
   check("last connection grouped right under expiry, shown once",
     /stat-expiry[\s\S]*?<\/div>\s*<div class="stat stat-wide stat-online"/.test(tplSrc) &&

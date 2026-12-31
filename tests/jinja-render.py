@@ -117,7 +117,7 @@ def main():
                 if name == "full":
                     assert data["user"]["username"] == "EBi"
                     assert data["user"]["status"] == "active", data["user"]["status"]
-                    assert "ip" not in data["user"] and data["user"]["last_ip"] == "" and data["user"]["last_ip"] == ""
+                    assert "ip" not in data["user"] and "last_ip" not in data["user"]
                     assert data["user"]["last_client"] == "v2rayNG/1.10.11"
                     assert data["user"]["hwid_limit"] == 1
                     assert "groups" not in data["user"]

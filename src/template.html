@@ -118,7 +118,6 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
             <div class="stat stat-days"><dt data-i18n="daysLeft">روز باقی‌مانده</dt><dd id="statDays">–</dd></div>
             <div class="stat stat-wide stat-expiry"><dt data-i18n="expiry">تاریخ انقضا</dt><dd id="statExpiry">–</dd></div>
             <div class="stat stat-wide stat-online" id="statOnlineRow" hidden><dt data-i18n="lastOnline">آخرین اتصال</dt><dd id="statOnline">–</dd></div>
-            <div class="stat stat-wide stat-ip" id="statIpRow" hidden><dt data-i18n="lastIp">آخرین IP</dt><dd id="statIp" dir="ltr">–</dd></div>
             <div class="stat stat-wide stat-client" id="statClientRow" hidden><dt data-i18n="lastClient">آخرین کلاینت</dt><dd id="statClient">–</dd></div>
             <div class="stat stat-wide stat-devices" id="statDevicesRow" hidden><dt data-i18n="deviceCapacity">ظرفیت مجاز دستگاه</dt><dd id="statDevices">–</dd></div>
           </dl>
@@ -142,7 +141,7 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
         <p class="usage-total" id="usageNote"></p>
         <div class="chart-wrap">
           <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
-          <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
+          <p class="empty usage-empty" id="usageEmpty" hidden data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
         </div>
       </div>
 
@@ -313,7 +312,6 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
     "support_url": ((user.support_url|default("", true)) or ((_admin.support_url|default("", true)) if _admin else ""))|string,
     "online_at": (user.online_at|string) if user.online_at is defined and user.online_at else none,
     "note": (user.note|default("", true))|string,
-    "last_ip": ((user.last_ip|default("", true)) or (user.online_ip|default("", true)) or (user.last_online_ip|default("", true)))|string,
     "last_client": ((user.last_client|default("", true)) or (user.user_agent|default("", true)) or (user.last_user_agent|default("", true)))|string,
     "hwid_limit": (user.hwid_limit|int) if user.hwid_limit is defined and user.hwid_limit is not none else none,
     "registered_devices": (user.registered_devices|int) if user.registered_devices is defined and user.registered_devices is not none else ((user.hwid_count|int) if user.hwid_count is defined and user.hwid_count is not none else none),
