@@ -524,6 +524,100 @@ html[data-theme="orbit"] .format-list .format-item{
   min-height:62px; padding:11px 16px; gap:10px; border-radius:20px;
 }
 
+/* ---------- accordion section cards (all themes) ----------
+   سرورها / اتصال به سرویس / فرمت‌های اشتراک: Graphite-style
+   collapsible cards everywhere; each theme keeps its colours,
+   typography and list personality inside. */
+body .grid{gap:18px}
+body .grid section.accordion-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:4px 18px 14px; margin-top:0;
+  transition:padding-bottom .32s cubic-bezier(.22,1,.36,1);
+}
+body .grid section.accordion-card.is-collapsed{padding-bottom:4px}
+body .grid section.accordion-card .card-head.accordion-head{
+  margin:0; padding:10px 0; align-items:center; gap:10px;
+}
+body .grid section.accordion-card .card-head h2{
+  flex:1; min-width:0; font-size:21px; font-weight:750;
+  letter-spacing:-.01em;
+}
+.accordion-toggle{
+  display:flex; align-items:center; gap:10px; width:100%;
+  min-height:44px; padding:0; text-align:start; cursor:pointer;
+  font:inherit; color:inherit; -webkit-tap-highlight-color:transparent;
+}
+.accordion-toggle:active{opacity:.72}
+.accordion-toggle .card-head-note{margin-inline-start:auto}
+.accordion-chevron{
+  width:22px; height:22px; flex:0 0 auto; color:var(--muted);
+  margin-inline-start:auto;
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.accordion-toggle .card-head-note + .accordion-chevron{margin-inline-start:0}
+section.accordion-card:not(.is-collapsed) .accordion-chevron{
+  transform:rotate(180deg);
+}
+.accordion-body{
+  display:grid; grid-template-rows:1fr; opacity:1; visibility:visible;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),
+    opacity .24s ease, visibility 0s;
+}
+.accordion-inner{min-height:0; overflow:hidden}
+section.accordion-card.is-collapsed .accordion-body{
+  grid-template-rows:0fr; opacity:0; visibility:hidden;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),
+    opacity .18s ease, visibility 0s .32s;
+}
+/* lists sit directly in the card — no nested card surface */
+body .grid section.accordion-card .app-list,
+body .grid section.accordion-card .config-list{
+  background:transparent; border:0; box-shadow:none; padding-inline:0;
+}
+body .grid section.accordion-card .apps-hint{margin-top:2px}
+body .grid section.accordion-card .search-row input{
+  background:var(--surface-2);
+}
+/* Sage (nature): the section itself is the bottom sheet */
+html[data-theme="nature"] section.accordion-card{
+  background:var(--bg); border:0; border-radius:30px 30px 0 0;
+  padding:14px 20px calc(24px + env(safe-area-inset-bottom,0px));
+}
+html[data-theme="nature"] section.accordion-card.is-collapsed{
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+}
+html[data-theme="nature"] section.formats-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:4px 18px 14px;
+}
+html[data-theme="nature"] section.formats-card.is-collapsed{padding-bottom:4px}
+/* Minimal: keep the editorial voice, quieter card */
+html[data-theme="minimal"] section.accordion-card{box-shadow:none}
+html[data-theme="minimal"] section.accordion-card .card-head h2{
+  font-size:15px; text-transform:uppercase; letter-spacing:.09em;
+}
+
+/* ---------- compact app rows: actions live in the sheet ---------- */
+body .app-list .app-item{
+  min-height:60px; padding-block:8px; gap:12px; flex-wrap:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+body .app-list .app-item:active{opacity:.72}
+body .app-list .app-icon{width:44px; height:44px; border-radius:11px}
+body .app-list .app-meta{min-width:0}
+body .app-list .app-meta strong{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  font-size:15.5px; line-height:1.35;
+}
+body .app-list .row-chevron{flex:0 0 auto; margin-inline-start:2px}
+/* Indigo (orbit): horizontal cards, one compact row each */
+html[data-theme="orbit"] .app-list .app-item{
+  flex:0 0 258px; flex-direction:row; align-items:center;
+  min-height:62px; padding:9px 16px; gap:11px; border-radius:20px;
+}
+html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
+
 /* Jade (v4) — wallet-style stacked cards: sections overlap like a
    card stack, each tinted, pill nav on top. Teal/cream, centered ring. */
 :root{--accent:#0f766e;--accent-2:#b45309;--on-accent:#fff;--ring-size:196px;
@@ -842,39 +936,44 @@ body[data-expiry="none"] .stat-days{display:none}
     </section>
 
     <!-- ===== Subscription formats ===== -->
-    <section class="card formats-card" id="sec-formats" data-tab-panel="home" aria-labelledby="formatsTitle" hidden>
-      <div class="card-head">
-        <h2 id="formatsTitle" data-i18n="formatsTitle">فرمت‌های اشتراک</h2>
+    <section class="card formats-card accordion-card" id="sec-formats" data-tab-panel="home" aria-labelledby="formatsTitle" hidden>
+      <div class="card-head accordion-head">
+        <h2 id="formatsTitle"><button class="accordion-toggle" id="formatsToggle" type="button" aria-expanded="true" aria-controls="formatsBody"><span data-i18n="formatsTitle">فرمت‌های اشتراک</span><svg class="accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
       </div>
-      <ul class="app-list format-list" id="formatList"></ul>
+      <div class="accordion-body" id="formatsBody"><div class="accordion-inner">
+        <ul class="app-list format-list" id="formatList"></ul>
+      </div></div>
     </section>
 
     <!-- ===== Apps ===== -->
-    <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
-      <div class="card-head">
-        <h2 id="appsTitle" data-i18n="appsTitle">اتصال به سرویس</h2>
+    <section class="card apps-card accordion-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
+      <div class="card-head accordion-head">
+        <h2 id="appsTitle"><button class="accordion-toggle" id="appsToggle" type="button" aria-expanded="true" aria-controls="appsBody"><span data-i18n="appsTitle">اتصال به سرویس</span><svg class="accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <p class="apps-hint" data-i18n="appsHint">دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.</p>
-      <div class="device-tiles" id="osChips" role="group" aria-label="Platform"></div>
-      <ul class="app-list" id="appList"></ul>
-      <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
+      <div class="accordion-body" id="appsBody"><div class="accordion-inner">
+        <p class="apps-hint" data-i18n="appsHint">دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.</p>
+        <div class="device-tiles" id="osChips" role="group" aria-label="Platform"></div>
+        <ul class="app-list" id="appList"></ul>
+        <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
+      </div></div>
     </section>
 
     <!-- ===== Configs ===== -->
-    <section class="card configs-card" id="sec-servers" data-tab-panel="servers" aria-labelledby="configsTitle">
-      <div class="card-head">
-        <h2 id="configsTitle" data-i18n="configsTitle">سرورها</h2>
-        <span class="card-head-note" id="configsCount"></span>
+    <section class="card configs-card accordion-card" id="sec-servers" data-tab-panel="servers" aria-labelledby="configsTitle">
+      <div class="card-head accordion-head">
+        <h2 id="configsTitle"><button class="accordion-toggle" id="serversToggle" type="button" aria-expanded="true" aria-controls="serversBody"><span data-i18n="configsTitle">سرورها</span><span class="card-head-note" id="configsCount"></span><svg class="accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
         <button class="btn btn-small copy-all-btn" id="copyAllBtn" type="button" data-i18n="copyAll">کپی همه</button>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <div class="search-row" id="configSearchRow" hidden>
-        <input id="configSearch" type="search" autocomplete="off">
-      </div>
-      <ul class="config-list" id="configList"></ul>
-      <button class="btn btn-block configs-toggle" id="configsToggle" type="button" hidden></button>
-      <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
+      <div class="accordion-body" id="serversBody"><div class="accordion-inner">
+        <div class="search-row" id="configSearchRow" hidden>
+          <input id="configSearch" type="search" autocomplete="off">
+        </div>
+        <ul class="config-list" id="configList"></ul>
+        <button class="btn btn-block configs-toggle" id="configsToggle" type="button" hidden></button>
+        <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
+      </div></div>
     </section>
   </main>
 
@@ -2604,92 +2703,46 @@ var PG_ASSETS = {
         '<span class="app-meta"><strong>' + esc(app.name) +
         (app._recommended
           ? ' <span class="recommended-badge">' + esc(t("recommended")) + "</span>"
-          : "") + "</strong>" +
-        (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>";
+          : "") + "</strong></span>";
       var imp = importUrlFor(app);
-      if (navMode === "detail") {
-        li.tabIndex = 0; li.setAttribute("role", "button");
-        var chev = document.createElement("span");
-        chev.className = "row-chevron"; chev.textContent = "›";
-        chev.setAttribute("aria-hidden", "true");
-        li.appendChild(chev);
-        var openApp = function () {
-          var acts = [];
-          if (imp) acts.push({ label: t("importApp"), href: imp, primary: true });
-          if (app.downloadUrl) acts.push({ label: t("download"),
-            href: app.downloadUrl, external: true });
-          if (app.tutorialUrl) acts.push({ label: "▶ " + t("tutorial"),
-            href: app.tutorialUrl, external: true });
-          var extra = null;
-          if (!app.tutorialUrl) {
-            extra = document.createElement("div");
-            var guide = guideNode(app);
-            var toggle = document.createElement("button");
-            toggle.type = "button";
-            toggle.className = "btn guide-toggle";
-            toggle.textContent = t("manualGuide");
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.addEventListener("click", function () {
-              guide.hidden = !guide.hidden;
-              toggle.setAttribute("aria-expanded", guide.hidden ? "false" : "true");
-            });
-            extra.appendChild(toggle);
-            extra.appendChild(guide);
-          }
-          openDetail(app.name, sub, acts, extra);
-        };
-        li.addEventListener("click", openApp);
-        li.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openApp(); }
-        });
-        list.appendChild(li);
-        return;
-      }
-      var connect = document.createElement("div");
-      connect.className = "app-connect";
-      if (imp) {
-        var a1 = document.createElement("a");
-        a1.className = "btn btn-primary btn-block app-add-btn";
-        a1.href = imp;
-        a1.textContent = "+ " + t("importApp");
-        connect.appendChild(a1);
-      }
-      var secondary = document.createElement("div");
-      secondary.className = "app-secondary";
-      if (app.downloadUrl) {
-        var a2 = document.createElement("a");
-        a2.className = "btn btn-small";
-        a2.href = app.downloadUrl;
-        a2.target = "_blank"; a2.rel = "noopener noreferrer";
-        a2.textContent = t("download");
-        secondary.appendChild(a2);
-      }
-      var guide = null;
-      if (app.tutorialUrl) {
-        var a3 = document.createElement("a");
-        a3.className = "btn btn-small";
-        a3.textContent = "▶ " + t("tutorial");
-        a3.href = app.tutorialUrl;
-        a3.target = "_blank"; a3.rel = "noopener noreferrer";
-        secondary.appendChild(a3);
-      } else {
-        guide = guideNode(app);
-        var toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "btn btn-small guide-toggle";
-        toggleBtn.textContent = t("manualGuide");
-        toggleBtn.setAttribute("aria-expanded", "false");
-        toggleBtn.addEventListener("click", function () {
-          guide.hidden = !guide.hidden;
-          toggleBtn.setAttribute("aria-expanded",
-            guide.hidden ? "false" : "true");
-          toggleBtn.classList.toggle("is-open", !guide.hidden);
-        });
-        secondary.appendChild(toggleBtn);
-      }
-      if (secondary.children.length) connect.appendChild(secondary);
-      li.appendChild(connect);
-      if (guide) li.appendChild(guide);
+      /* Compact row only; every action lives in the detail sheet. */
+      li.tabIndex = 0; li.setAttribute("role", "button");
+      li.setAttribute("aria-haspopup", "dialog");
+      li.setAttribute("aria-label", app.name);
+      var chev = document.createElement("span");
+      chev.className = "row-chevron"; chev.textContent = "›";
+      chev.setAttribute("aria-hidden", "true");
+      li.appendChild(chev);
+      var openApp = function () {
+        var acts = [];
+        if (imp) acts.push({ label: t("importApp"), href: imp, primary: true });
+        if (app.downloadUrl) acts.push({ label: t("download"),
+          href: app.downloadUrl, external: true });
+        if (app.tutorialUrl) acts.push({ label: "▶ " + t("tutorial"),
+          href: app.tutorialUrl, external: true });
+        var extra = null;
+        if (!app.tutorialUrl) {
+          extra = document.createElement("div");
+          var guide = guideNode(app);
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "btn guide-toggle";
+          toggle.textContent = t("manualGuide");
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.addEventListener("click", function () {
+            guide.hidden = !guide.hidden;
+            toggle.setAttribute("aria-expanded", guide.hidden ? "false" : "true");
+            toggle.classList.toggle("is-open", !guide.hidden);
+          });
+          extra.appendChild(toggle);
+          extra.appendChild(guide);
+        }
+        openDetail(app.name, sub, acts, extra);
+      };
+      li.addEventListener("click", openApp);
+      li.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openApp(); }
+      });
       list.appendChild(li);
     });
   }
@@ -3072,8 +3125,66 @@ var PG_ASSETS = {
   }
   function closeDetail() { $("detailSheet").hidden = true; }
 
+  /* ---------- accordion sections (all themes) ---------- */
+  var ACCORDIONS = [
+    { section: "sec-servers", toggle: "serversToggle", body: "serversBody",
+      mobileOpen: false },
+    { section: "sec-apps", toggle: "appsToggle", body: "appsBody",
+      mobileOpen: true },
+    { section: "sec-formats", toggle: "formatsToggle", body: "formatsBody",
+      mobileOpen: false }
+  ];
+  var accordionTouched = false;
+  function setAccordion(def, expanded) {
+    var sec = $(def.section), toggle = $(def.toggle), body = $(def.body);
+    if (!sec || !toggle || !body) return;
+    sec.classList.toggle("is-collapsed", !expanded);
+    toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    body.setAttribute("aria-hidden", expanded ? "false" : "true");
+    if ("inert" in body) body.inert = !expanded;
+  }
+  function accordionExpanded(def) {
+    var toggle = $(def.toggle);
+    return !toggle || toggle.getAttribute("aria-expanded") !== "false";
+  }
+  function applyAccordionDefaults() {
+    var mobile = typeof window !== "undefined" && window.innerWidth &&
+      window.innerWidth <= 760;
+    ACCORDIONS.forEach(function (def) {
+      setAccordion(def, mobile ? def.mobileOpen : true);
+    });
+  }
+  function expandAccordion(sectionId) {
+    ACCORDIONS.forEach(function (def) {
+      if (def.section === sectionId) setAccordion(def, true);
+    });
+  }
+  function initAccordions() {
+    ACCORDIONS.forEach(function (def) {
+      var toggle = $(def.toggle);
+      if (!toggle || !toggle.addEventListener) return;
+      toggle.addEventListener("click", function () {
+        accordionTouched = true;
+        setAccordion(def, !accordionExpanded(def));
+      });
+    });
+    applyAccordionDefaults();
+    if (typeof window !== "undefined" && window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 760px)");
+      var onChange = function (e) {
+        if (!e.matches) {
+          ACCORDIONS.forEach(function (def) { setAccordion(def, true); });
+        } else if (!accordionTouched) {
+          applyAccordionDefaults();
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
   /* ---------- per-theme navigation ---------- */
-  function setActiveTab(tab) {
+  function setActiveTab(tab, expandSection) {
     document.body.dataset.activeTab = tab;
     document.querySelectorAll(".tabbar button[data-tab]").forEach(function (b) {
       b.classList.toggle("is-active", b.dataset.tab === tab);
@@ -3081,6 +3192,8 @@ var PG_ASSETS = {
     document.querySelectorAll(".section-nav button[data-section]").forEach(function (b) {
       b.classList.toggle("is-active", b.dataset.section === tab);
     });
+    if (expandSection && tab === "servers") expandAccordion("sec-servers");
+    if (expandSection && tab === "apps") expandAccordion("sec-apps");
     renderChart();
   }
   function bindNavigation() {
@@ -3089,13 +3202,13 @@ var PG_ASSETS = {
       btn.addEventListener("click", function () {
         var target = btn.dataset.section;
         if (navMode === "segmented") {
-          setActiveTab(target);
+          setActiveTab(target, true);
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
           var sec = $(target === "home" ? "sec-home"
             : target === "servers" ? "sec-servers" : "sec-apps");
+          setActiveTab(target, true);
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-          setActiveTab(target);
         }
       });
     });
@@ -3117,6 +3230,7 @@ var PG_ASSETS = {
       btn.addEventListener("click", function () {
         var sec = $(btn.dataset.openSheet === "servers" ? "sec-servers" : "sec-apps");
         if (!sec) return;
+        expandAccordion(sec.id);
         sec.classList.add("sheet-open");
         $("sheetBackdrop").hidden = false;
         renderChart();
@@ -3132,27 +3246,8 @@ var PG_ASSETS = {
       btn.addEventListener("click", closeSheets);
     });
     $("sheetBackdrop").addEventListener("click", closeSheets);
-    /* graphite: accordion section heads */
-    if (navMode === "accordion") {
-      if (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 760) {
-        ["sec-apps", "sec-formats"].forEach(function (id) {
-          var el = $(id); if (el && el.classList) el.classList.add("is-collapsed");
-        });
-      }
-      document.querySelectorAll(".configs-card .card-head, .apps-card .card-head, .formats-card .card-head")
-        .forEach(function (head) {
-          head.setAttribute("role", "button");
-          head.tabIndex = 0;
-          var toggle = function () {
-            var sec = head.parentElement;
-            if (sec) sec.classList.toggle("is-collapsed");
-          };
-          head.addEventListener("click", toggle);
-          head.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-          });
-        });
-    }
+    /* servers / connect / formats: accordion cards in every theme */
+    initAccordions();
     $("detailCloseBtn").addEventListener("click", closeDetail);
     $("detailSheet").addEventListener("click", function (e) {
       if (e.target === this) closeDetail();
@@ -3219,7 +3314,7 @@ var PG_ASSETS = {
     });
     document.querySelectorAll(".tabbar button[data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        setActiveTab(btn.dataset.tab);
+        setActiveTab(btn.dataset.tab, true);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
