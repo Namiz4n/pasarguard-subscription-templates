@@ -1420,10 +1420,11 @@
     var accent = styles.getPropertyValue("--accent").trim() || "#6d7cff";
     var accent2 = styles.getPropertyValue("--accent-2").trim() || "#38d6c4";
     var muted = styles.getPropertyValue("--muted").trim() || "#9aa7ba";
-    var padL = 6, padR = 6, padT = 14, padB = 26;
+    var padL = 8, padR = 8, padT = 32, padB = 26;
     var max = Math.max.apply(null, points.map(function (p) { return p.v; })) || 1;
+    var maxHead = max * 1.08; /* headroom so peaks/dots are not clipped */
     var x = function (i) { return padL + (width - padL - padR) * i / (points.length - 1); };
-    var y = function (v) { return padT + (height - padT - padB) * (1 - v / max); };
+    var y = function (v) { return padT + (height - padT - padB) * (1 - v / maxHead); };
     /* grid lines */
     ctx.strokeStyle = muted; ctx.globalAlpha = 0.18; ctx.lineWidth = 1;
     [0.25, 0.5, 0.75, 1].forEach(function (f) {
@@ -1457,7 +1458,7 @@
     ctx.fillStyle = muted;
     ctx.font = "12px " + (styles.getPropertyValue("--font") || "sans-serif");
     ctx.textAlign = lang === "fa" ? "right" : "left";
-    ctx.fillText(fmtBytes(max), lang === "fa" ? width - padR : padL, 12);
+    ctx.fillText(fmtBytes(max), lang === "fa" ? width - padR : padL, 16);
     ctx.textAlign = "center";
     [0, Math.floor((points.length - 1) / 2), points.length - 1].forEach(function (i) {
       var lbl = usageRangeDef(usageRange).period !== "day"

@@ -144,9 +144,8 @@ body[data-expiry="none"] .stat-days{display:none}
 .grid section.card{scroll-margin-top:140px}
 .hero{background:linear-gradient(170deg,
   color-mix(in srgb,var(--surface) 88%,var(--accent) 12%),var(--surface))}
-@media (min-width:1024px){
-  .shell{margin-inline-start:calc(50% - 380px + 120px)}
-  .section-nav{position:fixed;top:120px;inset-inline-start:max(24px,calc(50% - 560px));
+@media (min-width:1280px){
+  .section-nav{position:fixed;top:120px;inset-inline-start:calc(50% - 582px);
     flex-direction:column;width:180px;border-radius:24px;padding:10px}
   .section-nav button{text-align:start;padding:11px 16px;border-radius:14px}
 }

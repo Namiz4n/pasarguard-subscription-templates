@@ -661,6 +661,17 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     coreSrc.includes('period: "day"') &&
     coreSrc.includes("/usage?period=") &&
     !coreSrc.includes("usageDayBtn"));
+  const baseCss = fs.readFileSync(path.join(ROOT, "src/base.css"), "utf8");
+  check("desktop grid: full-width hero, 7/5 pair, 4-col formats, align start",
+    baseCss.includes("@media (min-width:960px)") &&
+    baseCss.includes("align-items:start") &&
+    baseCss.includes("body .grid>.hero{grid-column:span 12") &&
+    baseCss.includes("body .grid>.configs-card{grid-column:span 7") &&
+    baseCss.includes("body .grid>.apps-card{grid-column:span 5") &&
+    baseCss.includes("grid-template-columns:repeat(4,minmax(0,1fr))") &&
+    baseCss.includes('grid-template-areas:"head head" "body usage" "sub sub"'));
+  check("chart peaks have headroom padding",
+    coreSrc.includes("padT = 32") && coreSrc.includes("maxHead = max * 1.08"));
   check("demo name Namizan, no brand subtitle default",
     tplSrc.includes('subtitle: { fa: "", en: "" }') && coreSrc.includes('"Namizan"'));
 
