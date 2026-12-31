@@ -618,6 +618,136 @@ html[data-theme="orbit"] .app-list .app-item{
 }
 html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
 
+/* ---------- desktop layout (>=960px) ----------
+   Mobile keeps its approved single column. On desktop the shell
+   widens and sections form a balanced grid instead of stretching
+   one narrow column: account card full width with stats and chart
+   side by side, servers/apps as a 7/5 pair, formats as a 4-column
+   row grid so no row spans the whole page empty. */
+@media (min-width:960px){
+  body .shell{width:min(1120px,calc(100% - 48px));padding-top:26px}
+  html[data-theme="aurora"] body .shell{width:min(980px,calc(100% - 48px))}
+  html[data-theme="liquid"] body .shell{width:min(880px,calc(100% - 48px))}
+  html[data-theme="minimal"] body .shell{width:min(1040px,calc(100% - 48px))}
+  body .grid{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:18px;align-items:start;
+  }
+  body .grid>.hero{grid-column:span 12;order:1}
+  body .grid>.note-card{grid-column:span 6;order:2}
+  body .grid>.notice-card{grid-column:span 6;order:2}
+  body .grid:has(>.notice-card[hidden])>.note-card,
+  body .grid:has(>.note-card[hidden])>.notice-card{grid-column:span 12}
+  body .grid>.configs-card{grid-column:span 7;order:3;margin-top:0}
+  body .grid>.apps-card{grid-column:span 5;order:4;margin-top:0}
+  body .grid>.formats-card{grid-column:span 12;order:6;margin-top:0}
+  body .grid>section{min-width:0}
+  /* account card: stats and chart side by side, link below */
+  body[data-active-tab] .grid>section.card.hero[data-tab-panel]{
+    display:grid;column-gap:34px;align-items:start;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"head head" "body usage" "sub sub";
+  }
+  body .hero .hero-head{grid-area:head}
+  body .hero .hero-body{grid-area:body;min-width:0;margin-top:20px}
+  body .hero .usage-block{
+    grid-area:usage;min-width:0;margin-top:20px;
+    border-top:0;padding-top:0;
+    border-inline-start:1px solid var(--border);padding-inline-start:34px;
+  }
+  body .hero .sub-box{grid-area:sub}
+  body .hero .hero-stats{min-width:0}
+  body .range-toggle button{padding-inline:8px;font-size:13px}
+  /* formats: four compact columns, never one stretched row */
+  body .format-list{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    column-gap:30px;
+  }
+  body .format-list .format-item{min-width:0}
+  /* tab themes: the open tab uses the full shell, lists in 2 columns */
+  html[data-theme="aurora"] body .grid>.configs-card,
+  html[data-theme="aurora"] body .grid>.apps-card,
+  html[data-theme="liquid"] body .grid>.configs-card,
+  html[data-theme="liquid"] body .grid>.apps-card{grid-column:span 12}
+  html[data-theme="aurora"] body .app-list:not(.format-list),
+  html[data-theme="aurora"] body .config-list,
+  html[data-theme="liquid"] body .app-list:not(.format-list),
+  html[data-theme="liquid"] body .config-list{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px;
+  }
+  /* tab themes: account card only on the home tab */
+  html[data-theme="aurora"] body[data-active-tab="servers"] .grid>section.card.hero[data-tab-panel],
+  html[data-theme="aurora"] body[data-active-tab="apps"] .grid>section.card.hero[data-tab-panel],
+  html[data-theme="liquid"] body[data-active-tab="servers"] .grid>section.card.hero[data-tab-panel],
+  html[data-theme="liquid"] body[data-active-tab="apps"] .grid>section.card.hero[data-tab-panel]{
+    display:none;
+  }
+  /* Sage: sections are in-flow cards on desktop, not bottom sheets */
+  html[data-theme="nature"] body .home-actions{display:none}
+  html[data-theme="nature"] body .grid>.configs-card,
+  html[data-theme="nature"] body .grid>.apps-card{
+    position:static;inset:auto;width:100%;margin:0;max-width:none;max-height:none;overflow:visible;
+    transform:none;visibility:visible;
+  }
+  html[data-theme="nature"] body .configs-card::before,
+  html[data-theme="nature"] body .apps-card::before{display:none}
+  html[data-theme="nature"] body .sheet-close{display:none}
+  html[data-theme="nature"] body .grid section.accordion-card .accordion-body{
+    visibility:visible;
+  }
+  html[data-theme="nature"] body .grid section.accordion-card.is-collapsed .accordion-body{
+    visibility:hidden;
+  }
+  html[data-theme="nature"] body .grid section.accordion-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:4px 18px 14px;
+  }
+  html[data-theme="nature"] body .grid section.accordion-card.is-collapsed{
+    padding-bottom:4px;
+  }
+  /* Jade: no stacked-card overlap on desktop */
+  html[data-theme="royal"] body .grid{gap:18px}
+  html[data-theme="royal"] body .grid>.note-card,
+  html[data-theme="royal"] body .grid>.notice-card{padding:0}
+  /* Indigo: wrap the horizontal cards into a grid, no side scroll */
+  html[data-theme="orbit"] body .config-list,
+  html[data-theme="orbit"] body .app-list:not(.format-list){
+    display:grid;overflow:visible;scroll-snap-type:none;
+  }
+  html[data-theme="orbit"] body .config-list{
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  }
+  html[data-theme="orbit"] body .app-list:not(.format-list){
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  }
+  html[data-theme="orbit"] body .config-list .config-item,
+  html[data-theme="orbit"] body .app-list .app-item,
+  html[data-theme="orbit"] body .format-list .format-item{
+    flex:none;width:auto;min-width:0;
+  }
+  html[data-theme="orbit"] body .format-list{
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  }
+  html[data-theme="orbit"] body .app-list .app-item{
+    padding-inline:12px;gap:8px;
+  }
+  html[data-theme="orbit"] body .app-list .app-icon{width:38px;height:38px}
+  html[data-theme="orbit"] body .recommended-badge{
+    padding-inline:6px;font-size:10.5px;
+  }
+}
+/* Ocean: sidebar + content as one centred group on wide screens */
+@media (min-width:1280px){
+  html[data-theme="neon"] body .shell{
+    width:960px;margin-inline-start:calc(50% - 378px);margin-inline-end:auto;
+  }
+}
+/* closed Sage sheets must not paint their (expanded) accordion body */
+html[data-theme="nature"] .configs-card:not(.sheet-open) .accordion-body,
+html[data-theme="nature"] .apps-card:not(.sheet-open) .accordion-body{
+  visibility:hidden;
+}
+
 /* Minimal (v4) — editorial single column: no cards, big type,
    hairline table rows, top text-link navigation. */
 :root{--accent:#1c1c1e;--accent-2:#6e6e73;--on-accent:#fff;
@@ -2893,10 +3023,11 @@ var PG_ASSETS = {
     var accent = styles.getPropertyValue("--accent").trim() || "#6d7cff";
     var accent2 = styles.getPropertyValue("--accent-2").trim() || "#38d6c4";
     var muted = styles.getPropertyValue("--muted").trim() || "#9aa7ba";
-    var padL = 6, padR = 6, padT = 14, padB = 26;
+    var padL = 8, padR = 8, padT = 32, padB = 26;
     var max = Math.max.apply(null, points.map(function (p) { return p.v; })) || 1;
+    var maxHead = max * 1.08; /* headroom so peaks/dots are not clipped */
     var x = function (i) { return padL + (width - padL - padR) * i / (points.length - 1); };
-    var y = function (v) { return padT + (height - padT - padB) * (1 - v / max); };
+    var y = function (v) { return padT + (height - padT - padB) * (1 - v / maxHead); };
     /* grid lines */
     ctx.strokeStyle = muted; ctx.globalAlpha = 0.18; ctx.lineWidth = 1;
     [0.25, 0.5, 0.75, 1].forEach(function (f) {
@@ -2930,7 +3061,7 @@ var PG_ASSETS = {
     ctx.fillStyle = muted;
     ctx.font = "12px " + (styles.getPropertyValue("--font") || "sans-serif");
     ctx.textAlign = lang === "fa" ? "right" : "left";
-    ctx.fillText(fmtBytes(max), lang === "fa" ? width - padR : padL, 12);
+    ctx.fillText(fmtBytes(max), lang === "fa" ? width - padR : padL, 16);
     ctx.textAlign = "center";
     [0, Math.floor((points.length - 1) / 2), points.length - 1].forEach(function (i) {
       var lbl = usageRangeDef(usageRange).period !== "day"
