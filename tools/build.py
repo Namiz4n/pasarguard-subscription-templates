@@ -26,8 +26,8 @@ SRC = ROOT / "src"
 
 THEMES = [
     dict(slug="bento", name="Bento", name_fa="بنتو",
-         desc="Native iPhone-app feel on one scrolling page: large title, grouped lists, glass surfaces, no tab bar.",
-         desc_fa="حس اپ نیتیو آیفون در یک صفحهٔ اسکرولی: تیتر بزرگ، لیست‌های گروهی، سطوح شیشه‌ای، بدون نوار تب.",
+         desc="Clean native-app feel on one scrolling page: large title, grouped lists, glass surfaces, no tab bar.",
+         desc_fa="حس اپ نیتیو در یک صفحهٔ اسکرولی: تیتر بزرگ، لیست‌های گروهی، سطوح شیشه‌ای، بدون نوار تب.",
          modes=["dark", "light"], default="dark", c1="#0a84ff", c2="#5e5ce6"),
     dict(slug="aurora", name="Aurora", name_fa="آرورا",
          desc="Top segmented control navigation, light, violet gradient hero with ring.",
@@ -38,8 +38,8 @@ THEMES = [
          desc_fa="مشکی خالص OLED با حلقهٔ بزرگ؛ ردیف‌ها شیت جزئیات باز می‌کنند.",
          modes=["dark"], default="dark", c1="#000000", c2="#30d158"),
     dict(slug="liquid", name="Liquid", name_fa="لیکویید",
-         desc="Floating tab bar, iPhone column, blue gradient hero sheet.",
-         desc_fa="نوار تب شناور، ستون شبیه آیفون، هیروی گرادیانی آبی.",
+         desc="Floating tab bar, narrow mobile column, blue gradient hero sheet.",
+         desc_fa="نوار تب شناور، ستون باریک موبایلی، هیروی گرادیانی آبی.",
          modes=["light", "dark"], default="light", c1="#0a84ff", c2="#5e5ce6"),
     dict(slug="neon", name="Ocean", name_fa="اقیانوس",
          desc="Scroll-spy section chips (sidebar on desktop), deep navy, progress hero.",

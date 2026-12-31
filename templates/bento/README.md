@@ -1,8 +1,8 @@
 # Bento — PasarGuard subscription template
 
-Native iPhone-app feel on one scrolling page: large title, grouped lists, glass surfaces, no tab bar.
+Clean native-app feel on one scrolling page: large title, grouped lists, glass surfaces, no tab bar.
 
-**Persian:** حس اپ نیتیو آیفون در یک صفحهٔ اسکرولی: تیتر بزرگ، لیست‌های گروهی، سطوح شیشه‌ای، بدون نوار تب.
+**Persian:** حس اپ نیتیو در یک صفحهٔ اسکرولی: تیتر بزرگ، لیست‌های گروهی، سطوح شیشه‌ای، بدون نوار تب.
 
 - Single self-contained `index.html` — no build step, no CDN, no third-party requests.
 - Persian/English toggle (RTL/LTR, Jalali dates in Persian), dark/light modes.

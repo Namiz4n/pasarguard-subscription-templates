@@ -1,6 +1,6 @@
 # PasarGuard Subscription Templates
 
-Ten simple, minimalist, iPhone-app-style subscription-page templates for the [PasarGuard](https://github.com/PasarGuard) panel. Each template is one self-contained `index.html`: no CDN, no external fonts, no third-party requests. The official PasarGuard logo and real app icons are embedded inline.
+Ten simple, minimalist subscription-page templates for the [PasarGuard](https://github.com/PasarGuard) panel. Each template is one self-contained `index.html`: no CDN, no external fonts, no third-party requests. The official PasarGuard logo and real app icons are embedded inline.
 
 **[فارسی](README.md)**
 
@@ -20,7 +20,7 @@ Each number matches the installer menu. Click any image to open it at full quali
 
 [<img src="screenshots/midnight-preview.svg" width="1000" alt="midnight preview">](screenshots/midnight-preview.svg)
 
-### 4. [Liquid](templates/liquid/) — Floating tab bar, iPhone-app column
+### 4. [Liquid](templates/liquid/) — Floating tab bar, narrow mobile column
 
 [<img src="screenshots/liquid-preview.svg" width="1000" alt="liquid preview">](screenshots/liquid-preview.svg)
 
@@ -60,7 +60,7 @@ The installer downloads the chosen template, backs up the previous one and appli
 
 ## Features (all designs)
 
-- Simple, minimalist iPhone-app design: grouped inset lists, rounded cards, a distinct layout and navigation per design, high-contrast readable text.
+- Simple, minimalist design: grouped inset lists, rounded cards, a distinct layout and navigation per design, high-contrast readable text.
 - **Built-in app catalog with real icons and one-tap import**: v2rayNG, Happ, Hiddify, sing-box, NekoBox (Android); Streisand, Happ, sing-box, FoXray, Shadowrocket, V2Box (iOS); v2rayN, Hiddify, NekoRay (Windows); Streisand, Hiddify, sing-box, FoXray (macOS). Panel-defined apps take precedence and the rest are filled in from the catalog. The user's OS is auto-detected.
 - Official PasarGuard logo in every template header.
 - **Persian / English** toggle with full RTL/LTR; Persian by default with **Jalali** expiry dates.

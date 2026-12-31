@@ -1,8 +1,8 @@
 # Liquid — PasarGuard subscription template
 
-Floating tab bar, iPhone column, blue gradient hero sheet.
+Floating tab bar, narrow mobile column, blue gradient hero sheet.
 
-**Persian:** نوار تب شناور، ستون شبیه آیفون، هیروی گرادیانی آبی.
+**Persian:** نوار تب شناور، ستون باریک موبایلی، هیروی گرادیانی آبی.
 
 - Single self-contained `index.html` — no build step, no CDN, no third-party requests.
 - Persian/English toggle (RTL/LTR, Jalali dates in Persian), dark/light modes.
