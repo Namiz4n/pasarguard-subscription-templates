@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="screenshots/pasarguard-logo.svg" alt="PasarGuard" width="120" height="120">
+</p>
+
 # PasarGuard Subscription Templates
 
 Ten simple, minimalist subscription-page templates for the [PasarGuard](https://github.com/PasarGuard) panel. Each template is one self-contained `index.html`: no CDN, no external fonts, no third-party requests. The official PasarGuard logo and real app icons are embedded inline.
