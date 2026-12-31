@@ -12,7 +12,7 @@ Editorial single column, no cards, big type, text-link nav.
 - Built-in app catalog with real icons and one-tap import (v2rayNG, Happ,
   Hiddify, sing-box, NekoBox, Streisand, FoXray, Shadowrocket, V2Box,
   v2rayN, NekoRay) grouped by platform; panel-defined apps take precedence.
-- Per-user note card; last connection/IP/client and device capacity
+- Per-user note card; last connection/client and device capacity
   in the home card; day/week usage chart — shown when provided.
 - Official PasarGuard logo embedded inline.
 - Preview without a panel: open `index.html?demo=1`.
