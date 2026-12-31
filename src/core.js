@@ -331,13 +331,15 @@
         .replace("{n}", fmtNum(m));
     }
     var hours = Math.floor(diff / 36e5);
-    if (hours < 24)
-      return t(lang === "en" && hours > 1 ? "relHours" : "relHour")
-        .replace("{n}", fmtNum(hours));
     var startOfDay = function (d) {
       var x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime();
     };
     var days = Math.round((startOfDay(Date.now()) - startOfDay(date)) / 864e5);
+    /* calendar yesterday reads better than "18 hours ago" in the morning */
+    if (days === 1 && hours >= 12) return t("relYesterday");
+    if (hours < 24)
+      return t(lang === "en" && hours > 1 ? "relHours" : "relHour")
+        .replace("{n}", fmtNum(hours));
     if (days <= 0) return t("today");
     if (days === 1) return t("relYesterday");
     if (days < 7) return t("relDays").replace("{n}", fmtNum(days));
@@ -537,11 +539,22 @@
     /* --- extra user fields the panel may provide --- */
     var note = pick(u, ["note", "notes", "comment", "description", "remark"]);
     if (note !== undefined) state.note = String(note).trim();
-    /* PasarGuard SubscriptionUserResponse.ip = last connection IP */
-    var ip = pick(u, ["ip", "last_ip", "lastIp", "online_ip", "last_online_ip"]);
-    if (ip && /^(\d{1,3}\.){3}\d{1,3}$/.test(String(ip).trim()) ||
-        ip && /^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(String(ip).trim()))
-      state.lastIp = String(ip).trim();
+    /* Stored last IP only. Panel "ip" is the page visitor's IP
+       (routers/subscription.py passes request.client.host and
+       operation/subscription.py sets user_response.ip = ip), and the
+       DB User has no ip column — the real stored IP lives in
+       user_subscription_updates, which the subscription page never
+       receives. So plain "ip" is deliberately ignored; the row stays
+       hidden until the panel exposes a stored field. */
+    var storedIp = pick(u, ["last_ip", "lastIp", "online_ip", "last_online_ip"]);
+    if (!storedIp) {
+      var updList = pick(u, ["subscription_updates", "updates"]);
+      if (Array.isArray(updList) && updList.length && updList[0])
+        storedIp = pick(updList[0], ["ip", "last_ip"]);
+    }
+    if (storedIp && (/^(\d{1,3}\.){3}\d{1,3}$/.test(String(storedIp).trim()) ||
+        /^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(String(storedIp).trim())))
+      state.lastIp = String(storedIp).trim();
     if (Object.prototype.hasOwnProperty.call(u, "hwid_limit") ||
         Object.prototype.hasOwnProperty.call(u, "hwidLimit")) {
       var hwidRaw = ("hwid_limit" in u) ? u.hwid_limit : u.hwidLimit;
@@ -837,7 +850,7 @@
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      ip: "203.0.113.45",
+      last_ip: "203.0.113.45",
       last_client: "v2rayNG/1.10.11 (Android)",
       hwid_limit: 3, registered_devices: 2,
       support_url: "https://t.me/example_support",
@@ -997,9 +1010,10 @@
     } else {
       $("statOnlineRow").hidden = true;
     }
-    /* last IP (panel /info "ip") + last client, only when provided */
+    /* last IP: only a stored panel field, never the visitor IP */
     $("statIpRow").hidden = !state.lastIp;
     if (state.lastIp) $("statIp").textContent = state.lastIp;
+    /* last client, only when the panel provides it */
     $("statClientRow").hidden = !state.lastClient;
     if (state.lastClient) $("statClient").textContent = state.lastClient;
     /* device capacity: only when a limit is set (0 = unlimited)
@@ -1321,7 +1335,12 @@
     } catch (e) { return cfg.raw; }
   }
   function renderConfigs() {
-    var query = ($("configSearch").value || "").trim().toLowerCase();
+    var searchRow = $("configSearchRow");
+    var searchInput = $("configSearch");
+    /* search only earns its space with many servers */
+    if (searchRow) searchRow.hidden = state.links.length <= 8;
+    if (state.links.length <= 8 && searchInput.value) searchInput.value = "";
+    var query = (searchInput.value || "").trim().toLowerCase();
     var list = $("configList");
     list.innerHTML = "";
     var shown = state.links.filter(function (c) {
@@ -1350,63 +1369,42 @@
         configsExpanded ? "true" : "false");
     }
     visible.forEach(function (cfg) {
+      /* compact single-line row: flag + name + protocol badge + chevron.
+         Address and actions live in the detail sheet. */
       var li = document.createElement("li");
       li.className = "config-item";
+      li.tabIndex = 0;
+      li.setAttribute("role", "button");
+      li.setAttribute("aria-label", cfg.remark);
       li.innerHTML =
-        '<span class="config-meta"><strong><span class="proto-tag">' + esc(cfg.protocol) +
-        "</span>" + esc(cfg.remark) + "</strong>" +
-        (cfg.host && cfg.host !== cfg.remark
-          ? '<small class="config-host">' + esc(cfg.host) + "</small>" : "") +
-        '</span><span class="config-actions"></span>';
-      var actions = li.querySelector(".config-actions");
-      var copyBtn = document.createElement("button");
-      copyBtn.type = "button"; copyBtn.className = "btn btn-small";
-      copyBtn.textContent = t("copy");
-      copyBtn.addEventListener("click", function () { copyText(cfg.raw); });
-      actions.appendChild(copyBtn);
-      var qrBtn = document.createElement("button");
-      qrBtn.type = "button"; qrBtn.className = "btn btn-small";
-      qrBtn.textContent = "QR";
-      qrBtn.setAttribute("aria-label", "QR · " + cfg.remark);
-      qrBtn.addEventListener("click", function () { openQr(cfg.raw, cfg.remark); });
-      actions.appendChild(qrBtn);
-      if (cfg.protocol === "wireguard") {
-        var dl = document.createElement("button");
-        dl.type = "button"; dl.className = "btn btn-small";
-        dl.textContent = t("downloadConf");
-        dl.addEventListener("click", function () {
-          var blob = new Blob([wireguardConf(cfg)], { type: "text/plain" });
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = (cfg.remark.replace(/[^\w\- ]+/g, "").trim() || "wireguard") + ".conf";
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        });
-        actions.appendChild(dl);
-      }
-      if (navMode === "detail") {
-        li.tabIndex = 0; li.setAttribute("role", "button");
-        var chev2 = document.createElement("span");
-        chev2.className = "row-chevron"; chev2.textContent = "›";
-        chev2.setAttribute("aria-hidden", "true");
-        li.appendChild(chev2);
-        var openCfg = function () {
-          var acts = [
-            { label: t("copy"), primary: true,
-              onClick: function () { copyText(cfg.raw); } },
-            { label: "QR", onClick: function () { closeDetail(); openQr(cfg.raw, cfg.remark); } }
-          ];
-          if (cfg.protocol === "wireguard")
-            acts.push({ label: t("downloadConf"),
-              onClick: function () { dl.click(); } });
-          openDetail(cfg.remark,
-            cfg.protocol.toUpperCase() + (cfg.host ? " · " + cfg.host : ""), acts);
-        };
-        li.addEventListener("click", openCfg);
-        li.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCfg(); }
-        });
-      }
+        '<span class="config-meta"><strong><span class="config-name">' +
+        esc(cfg.remark) + '</span><span class="proto-tag">' +
+        esc(cfg.protocol) + "</span></strong></span>" +
+        '<span class="row-chevron" aria-hidden="true">›</span>';
+      var downloadConf = function () {
+        var blob = new Blob([wireguardConf(cfg)], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (cfg.remark.replace(/[^\w\- ]+/g, "").trim() || "wireguard") + ".conf";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      };
+      var openCfg = function () {
+        var acts = [
+          { label: t("copy"), primary: true,
+            onClick: function () { copyText(cfg.raw); } },
+          { label: "QR",
+            onClick: function () { closeDetail(); openQr(cfg.raw, cfg.remark); } }
+        ];
+        if (cfg.protocol === "wireguard")
+          acts.push({ label: t("downloadConf"), onClick: downloadConf });
+        openDetail(cfg.remark,
+          cfg.protocol.toUpperCase() + (cfg.host ? " · " + cfg.host : ""), acts);
+      };
+      li.addEventListener("click", openCfg);
+      li.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCfg(); }
+      });
       list.appendChild(li);
     });
   }
@@ -1414,8 +1412,8 @@
   function renderChart() {
     var canvas = $("usageChart"), empty = $("usageEmpty");
     var points = state.usage;
-    var usageCard = $("usageCard");
-    if (usageCard) usageCard.hidden = false;
+    var usageBlock = $("usageBlock");
+    if (usageBlock) usageBlock.hidden = false;
     USAGE_RANGES.forEach(function (r) {
       var btn = $("usageRangeBtn-" + r.id);
       if (!btn) return;
@@ -1596,8 +1594,8 @@
       li.innerHTML =
         '<span class="app-icon format-icon" aria-hidden="true" style="background:' +
         f.color + '">' + formatIcon(f) + "</span>" +
-        '<span class="app-meta format-meta"><strong>' + esc(f.name) + "</strong>" +
-        "<small>" + esc(desc) + "</small></span>" +
+        '<span class="app-meta format-meta"><strong>' + esc(f.name) +
+        "</strong></span>" +
         '<span class="row-chevron" aria-hidden="true">›</span>';
       var open = function () {
         openDetail(f.name, desc + "\n" + url, [
@@ -1753,11 +1751,11 @@
     /* graphite: accordion section heads */
     if (navMode === "accordion") {
       if (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 760) {
-        ["sec-apps", "usageCard", "sec-formats"].forEach(function (id) {
+        ["sec-apps", "sec-formats"].forEach(function (id) {
           var el = $(id); if (el && el.classList) el.classList.add("is-collapsed");
         });
       }
-      document.querySelectorAll(".configs-card .card-head, .apps-card .card-head, .usage-card .card-head, .formats-card .card-head")
+      document.querySelectorAll(".configs-card .card-head, .apps-card .card-head, .formats-card .card-head")
         .forEach(function (head) {
           head.setAttribute("role", "button");
           head.tabIndex = 0;

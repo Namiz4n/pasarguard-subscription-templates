@@ -25,6 +25,15 @@ for (const slug of slugs) {
     !/src="https?:|href="https?:\/\/[^"]*\.css|@import|url\(https?:/.test(html));
   check(`jinja block ${slug}`, html.includes('id="pg-embedded-data"') &&
     html.includes("tojson"));
+  const homeAt = html.indexOf('id="sec-home"');
+  const devicesAt = html.indexOf('id="statDevicesRow"');
+  const usageAt = html.indexOf('id="usageBlock"');
+  const subBoxAt = html.indexOf('class="sub-box"');
+  check(`usage chart inside account card ${slug}`,
+    homeAt !== -1 && devicesAt > homeAt && usageAt > devicesAt &&
+    subBoxAt > usageAt && !html.includes("usage-card") &&
+    !html.includes('id="usageCard"'),
+    [homeAt, devicesAt, usageAt, subBoxAt].join(","));
 }
 
 /* ---------- 2. minimal DOM stub ---------- */
@@ -134,11 +143,38 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.__copied.includes("vless://") &&
         els.__copied.includes("wireguard://"),
         String((els.__copied || "").split("\n").length));
+  const firstRow = els.configList.children[0];
+  check("compact server row: name + badge + chevron, no address line",
+        firstRow.innerHTML.includes("config-name") &&
+        firstRow.innerHTML.includes("proto-tag") &&
+        firstRow.innerHTML.includes("row-chevron") &&
+        !firstRow.innerHTML.includes("config-host") &&
+        !firstRow.innerHTML.includes("de1.example.com") &&
+        !firstRow.innerHTML.includes("config-actions"),
+        firstRow.innerHTML);
+  check("search hidden with 6 servers", els.configSearchRow.hidden === true);
+  firstRow._listeners.click[0]();
+  check("tap server row opens detail sheet with address + copy/QR",
+        els.detailSheet.hidden === false &&
+        els.detailTitle.textContent.includes("Germany") &&
+        els.detailSub.textContent.includes("de1.example.com:443") &&
+        els.detailActions.children.length === 2,
+        els.detailSub.textContent);
+  els.detailActions.children[0]._listeners.click[0]();
+  check("detail sheet copy copies the config",
+        (els.__copied || "").startsWith("vless://"), els.__copied);
+  els.configsToggle._listeners.click[0]();
+  els.configList.children[5]._listeners.click[0]();
+  check("wireguard sheet also offers .conf download",
+        els.detailActions.children.length === 3,
+        String(els.detailActions.children.length));
+  els.configsToggle._listeners.click[0]();
   check("demo apps rendered (android filter)", els.appList.children.length >= 2,
         String(els.appList.children.length));
   check("demo sub url", els.subUrlInput.value.includes("demo-token"));
   check("demo announce visible", els.announce.hidden === false);
-  check("demo chart visible", els.usageChart.hidden === false);
+  check("demo chart visible inside account card",
+        els.usageBlock.hidden === false && els.usageChart.hidden === false);
   check("demo expiry jalali", /۱۴۰/.test(els.statExpiry.textContent), els.statExpiry.textContent);
   check("demo note standalone card shown", els["sec-note"].hidden === false &&
         els.noteText.textContent.includes("تخفیف"), els.noteText.textContent);
@@ -148,7 +184,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.autoUpdate.hidden === false &&
         els.autoUpdate.textContent.includes("هر ۱۲ ساعت"),
         els.autoUpdate.textContent);
-  check("demo last IP row", els.statIpRow.hidden === false &&
+  check("demo last IP row (stored field)",
+        els.statIpRow.hidden === false &&
         els.statIp.textContent === "203.0.113.45", els.statIp.textContent);
   check("demo last client row (friendly UA)",
         els.statClientRow.hidden === false &&
@@ -226,19 +263,24 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.formatList.children.length === 8,
         String(els.formatList.children.length));
   const fmtRow = els.formatList.children[0];
-  check("demo format rows compact (icon+chevron, no inline buttons)",
+  check("demo format rows compact (icon+name+chevron, no description/buttons)",
         fmtRow.className.includes("app-item") &&
         fmtRow.innerHTML.includes("<svg") &&
+        fmtRow.innerHTML.includes("<strong>Links</strong>") &&
         fmtRow.innerHTML.includes("row-chevron") &&
+        !fmtRow.innerHTML.includes("<small>") &&
+        !fmtRow.innerHTML.includes("لینک‌های اشتراک") &&
+        els.formatList.children.every(r => !r.innerHTML.includes("<small>")) &&
         !fmtRow.innerHTML.includes("format-actions") &&
         fmtRow.getAttribute("role") === "button",
         fmtRow.className + " " + fmtRow.innerHTML.slice(0, 120));
   check("demo format icons are svg glyphs, not letters",
         els.formatList.children.every(r => r.innerHTML.includes("<svg")));
   fmtRow._listeners.click[0]();
-  check("format row tap opens detail sheet",
+  check("format row tap opens detail sheet with description",
         els.detailSheet.hidden === false &&
         els.detailTitle.textContent === "Links" &&
+        els.detailSub.textContent.includes("لینک‌های اشتراک (V2Ray)") &&
         els.detailSub.textContent.includes("/links"),
         els.detailTitle.textContent + " | " + els.detailSub.textContent);
   const fmtActs = els.detailActions.children;
@@ -338,8 +380,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("unlimited ring", els.ringPercent.textContent === "∞", els.ringPercent.textContent);
   check("no-expiry label", els.statExpiry.textContent === "بدون انقضا",
         els.statExpiry.textContent);
-  check("usage empty range message inside visible card",
-        els.usageCard.hidden === false &&
+  check("usage empty range message inside visible account card",
+        els.usageBlock.hidden === false &&
         els.usageChart.hidden === true &&
         els.usageEmpty.hidden === false &&
         els.usageEmpty.textContent.includes("برای این بازه داده‌ای نیست"),
@@ -421,16 +463,16 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     user: { username: "cli.user", status: "active", used_traffic: 1,
             data_limit: 0, expire: null, ip: "198.51.100.7",
             hwid_limit: 0,
-            updates: [{ user_agent: "Happ/2.5.1 (iOS)", ip: "198.51.100.7" }],
+            updates: [{ user_agent: "Happ/2.5.1 (iOS)", ip: "198.51.100.99" }],
             subscription_url: "https://panel.example.com/sub/cli" },
     links: [], apps: [], announce: "", announce_url: ""
   }) + "<!--\n-->";
   els = bootScenario({ search: "", embeddedText: embeddedClient,
                        fetchImpl: () => Promise.reject(new Error("404")) });
   await tick();
-  check("last IP from panel ip field",
+  check("visitor ip ignored, stored update ip shown",
         els.statIpRow.hidden === false &&
-        els.statIp.textContent === "198.51.100.7", els.statIp.textContent);
+        els.statIp.textContent === "198.51.100.99", els.statIp.textContent);
   check("last client from client-update user_agent",
         els.statClientRow.hidden === false &&
         els.statClient.textContent === "Happ 2.5.1",
@@ -439,6 +481,27 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.statDevicesRow.hidden === false &&
         els.statDevices.textContent === "نامحدود",
         els.statDevices.textContent);
+
+  /* ---------- 5d. many servers: search appears only above 8 ---------- */
+  const manyLinks = Array.from({ length: 9 }, (_, i) =>
+    `vless://uuid-${i}@srv${i}.example.com:443#Server ${i + 1}`);
+  els = bootScenario({ search: "", embeddedText: "<!--\n-->" + JSON.stringify({
+      user: { username: "many.user", status: "active", used_traffic: 1,
+              data_limit: 0, expire: null,
+              subscription_url: "https://panel.example.com/sub/many" },
+      links: manyLinks, apps: [], announce: "", announce_url: ""
+    }) + "<!--\n-->",
+    fetchImpl: () => Promise.reject(new Error("404")) });
+  await tick();
+  check("search shown with 9 servers, list still capped at 5",
+        els.configSearchRow.hidden === false &&
+        els.configList.children.length === 5 &&
+        els.configsToggle.hidden === false);
+  els.configSearch.value = "server 9";
+  els.configSearch._listeners.input[0]();
+  check("search filters compact rows",
+        els.configList.children.length === 1 &&
+        els.configList.children[0].innerHTML.includes("Server 9"));
 
   /* ---------- 6. total failure -> error banner with retry ---------- */
   els = bootScenario({ search: "", embeddedText: "",
@@ -475,7 +538,9 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     ["1h","12h","24h","7d","30d","90d"].every(r =>
       tplSrc.includes("usageRangeBtn-" + r)) &&
     tplSrc.includes("copyAllBtn") && tplSrc.includes("configsToggle") &&
-    tplSrc.includes("device-tiles") && tplSrc.includes("detailExtra"));
+    tplSrc.includes("device-tiles") && tplSrc.includes("detailExtra") &&
+    tplSrc.includes("statIpRow") &&
+    !coreSrc.includes('pick(u, ["ip"'));
   check("last connection grouped right under expiry, shown once",
     /stat-expiry[\s\S]*?<\/div>\s*<div class="stat stat-wide stat-online"/.test(tplSrc) &&
     !tplSrc.includes("onlineLine") && !coreSrc.includes("onlineLine") &&

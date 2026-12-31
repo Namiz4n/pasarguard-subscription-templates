@@ -126,6 +126,26 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
         </div>
       </div>
 
+      <!-- ===== Usage chart (inside account card) ===== -->
+      <div class="usage-block" id="usageBlock" aria-labelledby="usageTitle">
+        <div class="usage-head">
+          <h2 id="usageTitle" data-i18n="usageTitle">نمودار مصرف</h2>
+        </div>
+        <div class="range-toggle" role="group" aria-label="Usage range">
+          <button type="button" id="usageRangeBtn-1h" data-i18n="range1h">۱ ساعت</button>
+          <button type="button" id="usageRangeBtn-12h" data-i18n="range12h">۱۲ ساعت</button>
+          <button type="button" id="usageRangeBtn-24h" data-i18n="range24h">۲۴ ساعت</button>
+          <button type="button" id="usageRangeBtn-7d" data-i18n="range7d">۷ روز</button>
+          <button type="button" id="usageRangeBtn-30d" data-i18n="range30d">۳۰ روز</button>
+          <button type="button" id="usageRangeBtn-90d" data-i18n="range90d">۹۰ روز</button>
+        </div>
+        <p class="usage-total" id="usageNote"></p>
+        <div class="chart-wrap">
+          <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
+          <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
+        </div>
+      </div>
+
       <div class="sub-box">
         <label for="subUrlInput" data-i18n="subLink">لینک اشتراک</label>
         <div class="sub-row">
@@ -176,26 +196,6 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
       <ul class="app-list format-list" id="formatList"></ul>
     </section>
 
-    <!-- ===== Usage chart ===== -->
-    <section class="card usage-card" id="usageCard" data-tab-panel="home" aria-labelledby="usageTitle">
-      <div class="card-head">
-        <h2 id="usageTitle" data-i18n="usageTitle">نمودار مصرف</h2>
-      </div>
-      <div class="range-toggle" role="group" aria-label="Usage range">
-        <button type="button" id="usageRangeBtn-1h" data-i18n="range1h">۱ ساعت</button>
-        <button type="button" id="usageRangeBtn-12h" data-i18n="range12h">۱۲ ساعت</button>
-        <button type="button" id="usageRangeBtn-24h" data-i18n="range24h">۲۴ ساعت</button>
-        <button type="button" id="usageRangeBtn-7d" data-i18n="range7d">۷ روز</button>
-        <button type="button" id="usageRangeBtn-30d" data-i18n="range30d">۳۰ روز</button>
-        <button type="button" id="usageRangeBtn-90d" data-i18n="range90d">۹۰ روز</button>
-      </div>
-      <p class="usage-total" id="usageNote"></p>
-      <div class="chart-wrap">
-        <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
-        <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
-      </div>
-    </section>
-
     <!-- ===== Apps ===== -->
     <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
       <div class="card-head">
@@ -216,7 +216,7 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
         <button class="btn btn-small copy-all-btn" id="copyAllBtn" type="button" data-i18n="copyAll">کپی همه</button>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <div class="search-row">
+      <div class="search-row" id="configSearchRow" hidden>
         <input id="configSearch" type="search" autocomplete="off">
       </div>
       <ul class="config-list" id="configList"></ul>
@@ -313,7 +313,7 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
     "support_url": ((user.support_url|default("", true)) or ((_admin.support_url|default("", true)) if _admin else ""))|string,
     "online_at": (user.online_at|string) if user.online_at is defined and user.online_at else none,
     "note": (user.note|default("", true))|string,
-    "ip": (user.ip|default("", true))|string,
+    "last_ip": ((user.last_ip|default("", true)) or (user.online_ip|default("", true)) or (user.last_online_ip|default("", true)))|string,
     "last_client": ((user.last_client|default("", true)) or (user.user_agent|default("", true)) or (user.last_user_agent|default("", true)))|string,
     "hwid_limit": (user.hwid_limit|int) if user.hwid_limit is defined and user.hwid_limit is not none else none,
     "registered_devices": (user.registered_devices|int) if user.registered_devices is defined and user.registered_devices is not none else ((user.hwid_count|int) if user.hwid_count is defined and user.hwid_count is not none else none),

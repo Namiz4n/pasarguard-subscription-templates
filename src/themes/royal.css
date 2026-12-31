@@ -33,7 +33,7 @@ body[data-active-tab] .grid section.card[data-tab-panel]{display:block}
 .page-title{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;
   margin:14px 4px 16px}
 .grid{display:flex;flex-direction:column;gap:30px}
-.hero{order:1}.note-card{order:2}.notice-card{order:2}.configs-card{order:3}.apps-card{order:4}.usage-card{order:5}
+.hero{order:1}.note-card{order:2}.notice-card{order:2}.configs-card{order:3}.apps-card{order:4}
 .announce{border-radius:18px;padding:13px 16px;margin-bottom:18px;font-size:14.5px;
   background:color-mix(in srgb,var(--accent) 10%,var(--surface));
   border:1px solid color-mix(in srgb,var(--accent) 26%,transparent)}
@@ -85,7 +85,7 @@ body[data-expiry="none"] .stat-days{display:none}
 .btn.btn-primary{background:var(--btn-primary-bg,var(--accent));
   color:var(--btn-primary-text,var(--on-accent));border-color:transparent}
 .hint{font-size:13px;margin-top:11px}
-.configs-card,.apps-card,.usage-card,.note-card,.notice-card,.formats-card{background:transparent;border:0;
+.configs-card,.apps-card,.note-card,.notice-card,.formats-card{background:transparent;border:0;
   box-shadow:none;padding:0}
 .card-head{margin:0 4px 13px;align-items:baseline}
 .card-head h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
@@ -146,10 +146,8 @@ body[data-expiry="none"] .stat-days{display:none}
 .configs-card{background:color-mix(in srgb,var(--accent-2) 9%,var(--surface));
   margin-top:-18px;z-index:2}
 .apps-card{background:var(--surface);margin-top:-18px;z-index:3}
-.usage-card{background:color-mix(in srgb,var(--accent) 8%,var(--surface));
-  margin-top:-18px;z-index:4}
 .configs-card .app-list,.configs-card .config-list,
-.apps-card .app-list,.usage-card .chart-wrap{box-shadow:none}
+.apps-card .app-list,.usage-block .chart-wrap{box-shadow:none}
 .hero-body{text-align:center}
 .ring-center strong{font-size:42px}
 .stat-grid{text-align:start}

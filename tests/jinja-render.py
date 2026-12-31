@@ -117,7 +117,7 @@ def main():
                 if name == "full":
                     assert data["user"]["username"] == "EBi"
                     assert data["user"]["status"] == "active", data["user"]["status"]
-                    assert data["user"]["ip"] == "203.0.113.45"
+                    assert "ip" not in data["user"] and data["user"]["last_ip"] == "" and data["user"]["last_ip"] == ""
                     assert data["user"]["last_client"] == "v2rayNG/1.10.11"
                     assert data["user"]["hwid_limit"] == 1
                     assert "groups" not in data["user"]
@@ -126,7 +126,7 @@ def main():
                     assert data["apps"][0]["recommended"] is True
                 if name == "minimal":
                     assert data["user"]["hwid_limit"] is None
-                    assert data["user"]["ip"] == "203.0.113.45"
+                    assert "ip" not in data["user"]
                 if name == "no-user":
                     assert data is None
                 print(f"PASS {slug} [{name}]")
