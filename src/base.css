@@ -497,3 +497,97 @@ html[data-theme="orbit"] .format-list .format-item{
   flex:0 0 238px; flex-direction:row; align-items:center;
   min-height:62px; padding:11px 16px; gap:10px; border-radius:20px;
 }
+
+/* ---------- accordion section cards (all themes) ----------
+   سرورها / اتصال به سرویس / فرمت‌های اشتراک: Graphite-style
+   collapsible cards everywhere; each theme keeps its colours,
+   typography and list personality inside. */
+body .grid{gap:18px}
+body .grid section.accordion-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:4px 18px 14px; margin-top:0;
+  transition:padding-bottom .32s cubic-bezier(.22,1,.36,1);
+}
+body .grid section.accordion-card.is-collapsed{padding-bottom:4px}
+body .grid section.accordion-card .card-head.accordion-head{
+  margin:0; padding:10px 0; align-items:center; gap:10px;
+}
+body .grid section.accordion-card .card-head h2{
+  flex:1; min-width:0; font-size:21px; font-weight:750;
+  letter-spacing:-.01em;
+}
+.accordion-toggle{
+  display:flex; align-items:center; gap:10px; width:100%;
+  min-height:44px; padding:0; text-align:start; cursor:pointer;
+  font:inherit; color:inherit; -webkit-tap-highlight-color:transparent;
+}
+.accordion-toggle:active{opacity:.72}
+.accordion-toggle .card-head-note{margin-inline-start:auto}
+.accordion-chevron{
+  width:22px; height:22px; flex:0 0 auto; color:var(--muted);
+  margin-inline-start:auto;
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.accordion-toggle .card-head-note + .accordion-chevron{margin-inline-start:0}
+section.accordion-card:not(.is-collapsed) .accordion-chevron{
+  transform:rotate(180deg);
+}
+.accordion-body{
+  display:grid; grid-template-rows:1fr; opacity:1; visibility:visible;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),
+    opacity .24s ease, visibility 0s;
+}
+.accordion-inner{min-height:0; overflow:hidden}
+section.accordion-card.is-collapsed .accordion-body{
+  grid-template-rows:0fr; opacity:0; visibility:hidden;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),
+    opacity .18s ease, visibility 0s .32s;
+}
+/* lists sit directly in the card — no nested card surface */
+body .grid section.accordion-card .app-list,
+body .grid section.accordion-card .config-list{
+  background:transparent; border:0; box-shadow:none; padding-inline:0;
+}
+body .grid section.accordion-card .apps-hint{margin-top:2px}
+body .grid section.accordion-card .search-row input{
+  background:var(--surface-2);
+}
+/* Sage (nature): the section itself is the bottom sheet */
+html[data-theme="nature"] section.accordion-card{
+  background:var(--bg); border:0; border-radius:30px 30px 0 0;
+  padding:14px 20px calc(24px + env(safe-area-inset-bottom,0px));
+}
+html[data-theme="nature"] section.accordion-card.is-collapsed{
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+}
+html[data-theme="nature"] section.formats-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:4px 18px 14px;
+}
+html[data-theme="nature"] section.formats-card.is-collapsed{padding-bottom:4px}
+/* Minimal: keep the editorial voice, quieter card */
+html[data-theme="minimal"] section.accordion-card{box-shadow:none}
+html[data-theme="minimal"] section.accordion-card .card-head h2{
+  font-size:15px; text-transform:uppercase; letter-spacing:.09em;
+}
+
+/* ---------- compact app rows: actions live in the sheet ---------- */
+body .app-list .app-item{
+  min-height:60px; padding-block:8px; gap:12px; flex-wrap:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+body .app-list .app-item:active{opacity:.72}
+body .app-list .app-icon{width:44px; height:44px; border-radius:11px}
+body .app-list .app-meta{min-width:0}
+body .app-list .app-meta strong{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  font-size:15.5px; line-height:1.35;
+}
+body .app-list .row-chevron{flex:0 0 auto; margin-inline-start:2px}
+/* Indigo (orbit): horizontal cards, one compact row each */
+html[data-theme="orbit"] .app-list .app-item{
+  flex:0 0 258px; flex-direction:row; align-items:center;
+  min-height:62px; padding:9px 16px; gap:11px; border-radius:20px;
+}
+html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}

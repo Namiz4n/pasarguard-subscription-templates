@@ -74,7 +74,7 @@ class El {
   }
 }
 
-function bootScenario({ search, embeddedText, fetchImpl }) {
+function bootScenario({ search, embeddedText, fetchImpl, innerWidth }) {
   const byId = {};
   const documentStub = {
     title: "",
@@ -105,6 +105,10 @@ function bootScenario({ search, embeddedText, fetchImpl }) {
                      logoUrl: "", supportUrl: "", accent: "" },
     THEME_META: { slug: "test", modes: ["dark", "light"], defaultMode: "dark" }
   };
+  sandbox.innerWidth = innerWidth || 1280;
+  sandbox.matchMedia = (q) => ({
+    matches: q.includes("max-width") && sandbox.innerWidth <= 760,
+    addEventListener() {}, addListener() {} });
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   sandbox.isSecureContext = true;
@@ -225,34 +229,48 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   const v2 = els.appList.children.find(li => li.innerHTML.includes("v2rayNG"));
   check("catalog recommended badge suppressed when panel recommends",
         !!v2 && !v2.innerHTML.includes("recommended-badge"));
-  const connect = v2.children.find(c => c.className === "app-connect");
-  const addBtn = connect && connect.children[0];
-  check("big add-to-app primary button",
-        !!addBtn && addBtn.className.includes("btn-primary") &&
-        addBtn.textContent.includes("افزودن اشتراک به برنامه") &&
-        addBtn.href.startsWith("v2rayng://"),
-        addBtn && addBtn.textContent + " " + addBtn.href);
-  const guide = v2.children.find(c => c.className === "app-guide");
-  const secondary = connect.children.find(c => c.className === "app-secondary");
-  const guideToggle = secondary.children.find(c =>
+  check("app rows compact: icon+name+chevron, no inline actions/guide",
+        v2.children.length === 1 &&
+        v2.children[0].className === "row-chevron" &&
+        !v2.innerHTML.includes("<small>") &&
+        els.appList.children.every(li =>
+          li.children.length === 1 &&
+          li.children[0].className === "row-chevron" &&
+          li.getAttribute("role") === "button"),
+        v2.innerHTML.slice(0, 160));
+  v2._listeners.click[0]();
+  const appActs = els.detailActions.children;
+  check("tap app opens sheet: big add button + download",
+        els.detailSheet.hidden === false &&
+        els.detailTitle.textContent === "v2rayNG" &&
+        appActs.length === 2 &&
+        appActs[0].className.includes("btn-primary") &&
+        appActs[0].textContent.includes("افزودن اشتراک به برنامه") &&
+        appActs[0].href.startsWith("v2rayng://") &&
+        appActs[1].textContent.includes("دانلود"),
+        appActs.map(a => a.textContent + ":" + (a.href || "")).join(" "));
+  const guideWrap = els.detailExtra.children[0];
+  const guideToggle = guideWrap.children.find(c =>
     c.className.includes("guide-toggle"));
-  check("manual guide collapsed by default with 5 steps",
+  const guide = guideWrap.children.find(c => c.className === "app-guide");
+  check("manual guide inside sheet, collapsed, 5 steps",
         !!guide && guide.hidden === true &&
         guide.children[0].children.length === 5 &&
         guide.children[0].children[1].textContent.includes("Import from clipboard"),
-        guide && guide.children[0].children.map(s => s.textContent).join(" / "));
+        guide && guide.children[0].children.map(x => x.textContent).join(" / "));
   guideToggle._listeners.click[0]();
-  check("manual guide toggle opens",
+  check("manual guide toggle opens in sheet",
         guide.hidden === false &&
         guideToggle.getAttribute("aria-expanded") === "true");
   guideToggle._listeners.click[0]();
-  check("manual guide toggle closes", guide.hidden === true);
-  const happConnect = firstApp.children.find(c => c.className === "app-connect");
-  const happSecondary = happConnect.children.find(c =>
-    c.className === "app-secondary");
-  check("panel tutorial_url takes precedence over manual guide",
-        !firstApp.children.some(c => c.className === "app-guide") &&
-        happSecondary.children.some(c => (c.href || "").includes("youtube.com")));
+  check("manual guide toggle closes in sheet", guide.hidden === true);
+  firstApp._listeners.click[0]();
+  check("panel tutorial_url takes precedence in sheet",
+        els.detailTitle.textContent === "Happ" &&
+        els.detailActions.children.some(c =>
+          (c.href || "").includes("youtube.com")) &&
+        els.detailExtra.children.length === 0,
+        els.detailActions.children.map(c => c.textContent).join(" "));
   check("demo last connection relative (42 min ago)",
         els.statOnlineRow.hidden === false &&
         els.statOnline.textContent === "۴۲ دقیقه پیش",
@@ -560,6 +578,36 @@ const tick = () => new Promise(r => setTimeout(r, 30));
           els.usageChart.hidden === true && els.usageEmpty.hidden === false);
   }
 
+  /* ---------- 6c. accordion defaults: mobile vs desktop ---------- */
+  els = bootScenario({ search: "?demo=1", innerWidth: 390,
+                       fetchImpl: () => Promise.reject(new Error("no net")) });
+  check("mobile: servers+formats collapsed, connect expanded",
+        els["sec-servers"].classList.contains("is-collapsed") &&
+        els["sec-formats"].classList.contains("is-collapsed") &&
+        !els["sec-apps"].classList.contains("is-collapsed") &&
+        els.serversToggle.getAttribute("aria-expanded") === "false" &&
+        els.appsToggle.getAttribute("aria-expanded") === "true" &&
+        els.formatsToggle.getAttribute("aria-expanded") === "false" &&
+        els.serversBody.getAttribute("aria-hidden") === "true" &&
+        els.appsBody.getAttribute("aria-hidden") === "false");
+  els.serversToggle._listeners.click[0]();
+  check("accordion toggle expands servers + aria",
+        !els["sec-servers"].classList.contains("is-collapsed") &&
+        els.serversToggle.getAttribute("aria-expanded") === "true" &&
+        els.serversBody.getAttribute("aria-hidden") === "false");
+  els.serversToggle._listeners.click[0]();
+  check("accordion toggle collapses servers again",
+        els["sec-servers"].classList.contains("is-collapsed") &&
+        els.serversToggle.getAttribute("aria-expanded") === "false");
+  els = bootScenario({ search: "?demo=1", innerWidth: 1280,
+                       fetchImpl: () => Promise.reject(new Error("no net")) });
+  check("desktop: all three accordions expanded",
+        ["sec-servers", "sec-apps", "sec-formats"].every(id =>
+          !els[id].classList.contains("is-collapsed")) &&
+        els.serversToggle.getAttribute("aria-expanded") === "true" &&
+        els.appsToggle.getAttribute("aria-expanded") === "true" &&
+        els.formatsToggle.getAttribute("aria-expanded") === "true");
+
   /* ---------- 7. v4 navigation models ---------- */
   const coreSrc = fs.readFileSync(path.join(ROOT, "src/core.js"), "utf8");
   const tplSrc = fs.readFileSync(path.join(ROOT, "src/template.html"), "utf8");
@@ -571,7 +619,17 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     tplSrc.includes("detailSheet") && tplSrc.includes("sheetBackdrop"));
   check("detail/sheet/accordion handlers in core",
     coreSrc.includes("openDetail") && coreSrc.includes("data-open-sheet") &&
-    coreSrc.includes("is-collapsed") && coreSrc.includes("IntersectionObserver"));
+    coreSrc.includes("initAccordions") && coreSrc.includes("IntersectionObserver"));
+  check("three accordion cards with aria wiring in template",
+    ["sec-servers", "sec-apps", "sec-formats"].every(id =>
+      tplSrc.includes('id="' + id + '"')) &&
+    (tplSrc.match(/accordion-card/g) || []).length === 3 &&
+    (tplSrc.match(/class="accordion-toggle"/g) || []).length === 3 &&
+    tplSrc.includes('aria-controls="serversBody"') &&
+    tplSrc.includes('aria-controls="appsBody"') &&
+    tplSrc.includes('aria-controls="formatsBody"') &&
+    tplSrc.includes("accordion-chevron") &&
+    !coreSrc.includes("app-connect"));
   const liquidCss = fs.readFileSync(path.join(ROOT, "src/themes/liquid.css"), "utf8");
   check("liquid is the floating tab bar theme",
     liquidCss.includes(".tabbar{display:flex !important"));

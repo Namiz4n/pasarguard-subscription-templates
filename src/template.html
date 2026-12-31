@@ -188,39 +188,44 @@ var THEME_META = { slug: "__SLUG__", modes: __MODES__, defaultMode: "__DEFAULT_M
     </section>
 
     <!-- ===== Subscription formats ===== -->
-    <section class="card formats-card" id="sec-formats" data-tab-panel="home" aria-labelledby="formatsTitle" hidden>
-      <div class="card-head">
-        <h2 id="formatsTitle" data-i18n="formatsTitle">فرمت‌های اشتراک</h2>
+    <section class="card formats-card accordion-card" id="sec-formats" data-tab-panel="home" aria-labelledby="formatsTitle" hidden>
+      <div class="card-head accordion-head">
+        <h2 id="formatsTitle"><button class="accordion-toggle" id="formatsToggle" type="button" aria-expanded="true" aria-controls="formatsBody"><span data-i18n="formatsTitle">فرمت‌های اشتراک</span><svg class="accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
       </div>
-      <ul class="app-list format-list" id="formatList"></ul>
+      <div class="accordion-body" id="formatsBody"><div class="accordion-inner">
+        <ul class="app-list format-list" id="formatList"></ul>
+      </div></div>
     </section>
 
     <!-- ===== Apps ===== -->
-    <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
-      <div class="card-head">
-        <h2 id="appsTitle" data-i18n="appsTitle">اتصال به سرویس</h2>
+    <section class="card apps-card accordion-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
+      <div class="card-head accordion-head">
+        <h2 id="appsTitle"><button class="accordion-toggle" id="appsToggle" type="button" aria-expanded="true" aria-controls="appsBody"><span data-i18n="appsTitle">اتصال به سرویس</span><svg class="accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <p class="apps-hint" data-i18n="appsHint">دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.</p>
-      <div class="device-tiles" id="osChips" role="group" aria-label="Platform"></div>
-      <ul class="app-list" id="appList"></ul>
-      <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
+      <div class="accordion-body" id="appsBody"><div class="accordion-inner">
+        <p class="apps-hint" data-i18n="appsHint">دستگاهت را انتخاب کن و اشتراک را به برنامه اضافه کن.</p>
+        <div class="device-tiles" id="osChips" role="group" aria-label="Platform"></div>
+        <ul class="app-list" id="appList"></ul>
+        <p class="empty" id="appsEmpty" hidden data-i18n="appsEmpty">برنامه‌ای از طرف پنل معرفی نشده است.</p>
+      </div></div>
     </section>
 
     <!-- ===== Configs ===== -->
-    <section class="card configs-card" id="sec-servers" data-tab-panel="servers" aria-labelledby="configsTitle">
-      <div class="card-head">
-        <h2 id="configsTitle" data-i18n="configsTitle">سرورها</h2>
-        <span class="card-head-note" id="configsCount"></span>
+    <section class="card configs-card accordion-card" id="sec-servers" data-tab-panel="servers" aria-labelledby="configsTitle">
+      <div class="card-head accordion-head">
+        <h2 id="configsTitle"><button class="accordion-toggle" id="serversToggle" type="button" aria-expanded="true" aria-controls="serversBody"><span data-i18n="configsTitle">سرورها</span><span class="card-head-note" id="configsCount"></span><svg class="accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
         <button class="btn btn-small copy-all-btn" id="copyAllBtn" type="button" data-i18n="copyAll">کپی همه</button>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <div class="search-row" id="configSearchRow" hidden>
-        <input id="configSearch" type="search" autocomplete="off">
-      </div>
-      <ul class="config-list" id="configList"></ul>
-      <button class="btn btn-block configs-toggle" id="configsToggle" type="button" hidden></button>
-      <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
+      <div class="accordion-body" id="serversBody"><div class="accordion-inner">
+        <div class="search-row" id="configSearchRow" hidden>
+          <input id="configSearch" type="search" autocomplete="off">
+        </div>
+        <ul class="config-list" id="configList"></ul>
+        <button class="btn btn-block configs-toggle" id="configsToggle" type="button" hidden></button>
+        <p class="empty" id="configsEmpty" hidden data-i18n="configsEmpty">سروری یافت نشد.</p>
+      </div></div>
     </section>
   </main>
 

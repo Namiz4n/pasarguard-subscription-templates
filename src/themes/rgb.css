@@ -141,23 +141,6 @@ body[data-expiry="none"] .stat-days{display:none}
   .card-head h2{font-size:22px}
 }
 @media (max-width:959px){
-  .configs-card,.apps-card,.formats-card{background:var(--surface);
-    border:1px solid var(--border);border-radius:20px;padding:6px 18px 14px;
-    box-shadow:var(--shadow)}
-  .configs-card .card-head,.apps-card .card-head,
-  .formats-card .card-head{
-    margin:0;padding:14px 0;cursor:pointer;align-items:center}
-  .configs-card .card-head h2,.apps-card .card-head h2,
-  .formats-card .card-head h2{font-size:20px}
-  .configs-card .card-head::after,.apps-card .card-head::after,
-  .formats-card .card-head::after{content:"›";font-size:24px;color:var(--muted);
-    margin-inline-start:8px;transform:rotate(90deg);transition:transform .2s ease}
-  section.is-collapsed .card-head::after{transform:rotate(0deg)}
-  [dir="rtl"] section.is-collapsed .card-head::after{transform:scaleX(-1)}
-  section.is-collapsed .app-list,section.is-collapsed .config-list,
-  section.is-collapsed .format-list,
-  section.is-collapsed .chips,section.is-collapsed .search-row,
-  section.is-collapsed .chart-wrap,section.is-collapsed .empty{display:none}
   .app-list,.config-list{background:transparent;border:0;box-shadow:none;
     padding-inline:0}
 }

@@ -1244,92 +1244,46 @@
         '<span class="app-meta"><strong>' + esc(app.name) +
         (app._recommended
           ? ' <span class="recommended-badge">' + esc(t("recommended")) + "</span>"
-          : "") + "</strong>" +
-        (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>";
+          : "") + "</strong></span>";
       var imp = importUrlFor(app);
-      if (navMode === "detail") {
-        li.tabIndex = 0; li.setAttribute("role", "button");
-        var chev = document.createElement("span");
-        chev.className = "row-chevron"; chev.textContent = "›";
-        chev.setAttribute("aria-hidden", "true");
-        li.appendChild(chev);
-        var openApp = function () {
-          var acts = [];
-          if (imp) acts.push({ label: t("importApp"), href: imp, primary: true });
-          if (app.downloadUrl) acts.push({ label: t("download"),
-            href: app.downloadUrl, external: true });
-          if (app.tutorialUrl) acts.push({ label: "▶ " + t("tutorial"),
-            href: app.tutorialUrl, external: true });
-          var extra = null;
-          if (!app.tutorialUrl) {
-            extra = document.createElement("div");
-            var guide = guideNode(app);
-            var toggle = document.createElement("button");
-            toggle.type = "button";
-            toggle.className = "btn guide-toggle";
-            toggle.textContent = t("manualGuide");
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.addEventListener("click", function () {
-              guide.hidden = !guide.hidden;
-              toggle.setAttribute("aria-expanded", guide.hidden ? "false" : "true");
-            });
-            extra.appendChild(toggle);
-            extra.appendChild(guide);
-          }
-          openDetail(app.name, sub, acts, extra);
-        };
-        li.addEventListener("click", openApp);
-        li.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openApp(); }
-        });
-        list.appendChild(li);
-        return;
-      }
-      var connect = document.createElement("div");
-      connect.className = "app-connect";
-      if (imp) {
-        var a1 = document.createElement("a");
-        a1.className = "btn btn-primary btn-block app-add-btn";
-        a1.href = imp;
-        a1.textContent = "+ " + t("importApp");
-        connect.appendChild(a1);
-      }
-      var secondary = document.createElement("div");
-      secondary.className = "app-secondary";
-      if (app.downloadUrl) {
-        var a2 = document.createElement("a");
-        a2.className = "btn btn-small";
-        a2.href = app.downloadUrl;
-        a2.target = "_blank"; a2.rel = "noopener noreferrer";
-        a2.textContent = t("download");
-        secondary.appendChild(a2);
-      }
-      var guide = null;
-      if (app.tutorialUrl) {
-        var a3 = document.createElement("a");
-        a3.className = "btn btn-small";
-        a3.textContent = "▶ " + t("tutorial");
-        a3.href = app.tutorialUrl;
-        a3.target = "_blank"; a3.rel = "noopener noreferrer";
-        secondary.appendChild(a3);
-      } else {
-        guide = guideNode(app);
-        var toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "btn btn-small guide-toggle";
-        toggleBtn.textContent = t("manualGuide");
-        toggleBtn.setAttribute("aria-expanded", "false");
-        toggleBtn.addEventListener("click", function () {
-          guide.hidden = !guide.hidden;
-          toggleBtn.setAttribute("aria-expanded",
-            guide.hidden ? "false" : "true");
-          toggleBtn.classList.toggle("is-open", !guide.hidden);
-        });
-        secondary.appendChild(toggleBtn);
-      }
-      if (secondary.children.length) connect.appendChild(secondary);
-      li.appendChild(connect);
-      if (guide) li.appendChild(guide);
+      /* Compact row only; every action lives in the detail sheet. */
+      li.tabIndex = 0; li.setAttribute("role", "button");
+      li.setAttribute("aria-haspopup", "dialog");
+      li.setAttribute("aria-label", app.name);
+      var chev = document.createElement("span");
+      chev.className = "row-chevron"; chev.textContent = "›";
+      chev.setAttribute("aria-hidden", "true");
+      li.appendChild(chev);
+      var openApp = function () {
+        var acts = [];
+        if (imp) acts.push({ label: t("importApp"), href: imp, primary: true });
+        if (app.downloadUrl) acts.push({ label: t("download"),
+          href: app.downloadUrl, external: true });
+        if (app.tutorialUrl) acts.push({ label: "▶ " + t("tutorial"),
+          href: app.tutorialUrl, external: true });
+        var extra = null;
+        if (!app.tutorialUrl) {
+          extra = document.createElement("div");
+          var guide = guideNode(app);
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "btn guide-toggle";
+          toggle.textContent = t("manualGuide");
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.addEventListener("click", function () {
+            guide.hidden = !guide.hidden;
+            toggle.setAttribute("aria-expanded", guide.hidden ? "false" : "true");
+            toggle.classList.toggle("is-open", !guide.hidden);
+          });
+          extra.appendChild(toggle);
+          extra.appendChild(guide);
+        }
+        openDetail(app.name, sub, acts, extra);
+      };
+      li.addEventListener("click", openApp);
+      li.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openApp(); }
+      });
       list.appendChild(li);
     });
   }
@@ -1712,8 +1666,66 @@
   }
   function closeDetail() { $("detailSheet").hidden = true; }
 
+  /* ---------- accordion sections (all themes) ---------- */
+  var ACCORDIONS = [
+    { section: "sec-servers", toggle: "serversToggle", body: "serversBody",
+      mobileOpen: false },
+    { section: "sec-apps", toggle: "appsToggle", body: "appsBody",
+      mobileOpen: true },
+    { section: "sec-formats", toggle: "formatsToggle", body: "formatsBody",
+      mobileOpen: false }
+  ];
+  var accordionTouched = false;
+  function setAccordion(def, expanded) {
+    var sec = $(def.section), toggle = $(def.toggle), body = $(def.body);
+    if (!sec || !toggle || !body) return;
+    sec.classList.toggle("is-collapsed", !expanded);
+    toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    body.setAttribute("aria-hidden", expanded ? "false" : "true");
+    if ("inert" in body) body.inert = !expanded;
+  }
+  function accordionExpanded(def) {
+    var toggle = $(def.toggle);
+    return !toggle || toggle.getAttribute("aria-expanded") !== "false";
+  }
+  function applyAccordionDefaults() {
+    var mobile = typeof window !== "undefined" && window.innerWidth &&
+      window.innerWidth <= 760;
+    ACCORDIONS.forEach(function (def) {
+      setAccordion(def, mobile ? def.mobileOpen : true);
+    });
+  }
+  function expandAccordion(sectionId) {
+    ACCORDIONS.forEach(function (def) {
+      if (def.section === sectionId) setAccordion(def, true);
+    });
+  }
+  function initAccordions() {
+    ACCORDIONS.forEach(function (def) {
+      var toggle = $(def.toggle);
+      if (!toggle || !toggle.addEventListener) return;
+      toggle.addEventListener("click", function () {
+        accordionTouched = true;
+        setAccordion(def, !accordionExpanded(def));
+      });
+    });
+    applyAccordionDefaults();
+    if (typeof window !== "undefined" && window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 760px)");
+      var onChange = function (e) {
+        if (!e.matches) {
+          ACCORDIONS.forEach(function (def) { setAccordion(def, true); });
+        } else if (!accordionTouched) {
+          applyAccordionDefaults();
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
   /* ---------- per-theme navigation ---------- */
-  function setActiveTab(tab) {
+  function setActiveTab(tab, expandSection) {
     document.body.dataset.activeTab = tab;
     document.querySelectorAll(".tabbar button[data-tab]").forEach(function (b) {
       b.classList.toggle("is-active", b.dataset.tab === tab);
@@ -1721,6 +1733,8 @@
     document.querySelectorAll(".section-nav button[data-section]").forEach(function (b) {
       b.classList.toggle("is-active", b.dataset.section === tab);
     });
+    if (expandSection && tab === "servers") expandAccordion("sec-servers");
+    if (expandSection && tab === "apps") expandAccordion("sec-apps");
     renderChart();
   }
   function bindNavigation() {
@@ -1729,13 +1743,13 @@
       btn.addEventListener("click", function () {
         var target = btn.dataset.section;
         if (navMode === "segmented") {
-          setActiveTab(target);
+          setActiveTab(target, true);
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
           var sec = $(target === "home" ? "sec-home"
             : target === "servers" ? "sec-servers" : "sec-apps");
+          setActiveTab(target, true);
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-          setActiveTab(target);
         }
       });
     });
@@ -1757,6 +1771,7 @@
       btn.addEventListener("click", function () {
         var sec = $(btn.dataset.openSheet === "servers" ? "sec-servers" : "sec-apps");
         if (!sec) return;
+        expandAccordion(sec.id);
         sec.classList.add("sheet-open");
         $("sheetBackdrop").hidden = false;
         renderChart();
@@ -1772,27 +1787,8 @@
       btn.addEventListener("click", closeSheets);
     });
     $("sheetBackdrop").addEventListener("click", closeSheets);
-    /* graphite: accordion section heads */
-    if (navMode === "accordion") {
-      if (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 760) {
-        ["sec-apps", "sec-formats"].forEach(function (id) {
-          var el = $(id); if (el && el.classList) el.classList.add("is-collapsed");
-        });
-      }
-      document.querySelectorAll(".configs-card .card-head, .apps-card .card-head, .formats-card .card-head")
-        .forEach(function (head) {
-          head.setAttribute("role", "button");
-          head.tabIndex = 0;
-          var toggle = function () {
-            var sec = head.parentElement;
-            if (sec) sec.classList.toggle("is-collapsed");
-          };
-          head.addEventListener("click", toggle);
-          head.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-          });
-        });
-    }
+    /* servers / connect / formats: accordion cards in every theme */
+    initAccordions();
     $("detailCloseBtn").addEventListener("click", closeDetail);
     $("detailSheet").addEventListener("click", function (e) {
       if (e.target === this) closeDetail();
@@ -1859,7 +1855,7 @@
     });
     document.querySelectorAll(".tabbar button[data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        setActiveTab(btn.dataset.tab);
+        setActiveTab(btn.dataset.tab, true);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
