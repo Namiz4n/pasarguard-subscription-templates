@@ -113,11 +113,8 @@ html[data-mode="light"] .icon-btn .icon-moon{display:none}
 @media (min-width:960px){
   .grid{grid-template-columns:repeat(12,1fr)}
   .hero{grid-column:span 7}
-  .usage-card{grid-column:span 5}
   .apps-card{grid-column:span 5}
   .configs-card{grid-column:span 7}
-  .usage-card[hidden] ~ .apps-card{grid-column:span 7}
-  .usage-card[hidden] ~ .configs-card{grid-column:span 5}
 }
 .card{
   background:var(--surface); border:1px solid var(--border);
@@ -242,7 +239,11 @@ html[data-mode="light"] .icon-btn .icon-moon{display:none}
 .btn-small{padding:8px 16px; font-size:14px}
 .btn-block{width:100%}
 
-/* ---------- chart ---------- */
+/* ---------- chart (inside the main account card) ---------- */
+.usage-block{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
+.usage-head{display:flex;align-items:baseline;justify-content:space-between;
+  gap:12px;margin-bottom:12px}
+.usage-head h2{font-size:18px;font-weight:700}
 .range-toggle{display:inline-flex;gap:2px;padding:3px;border-radius:999px;
   background:var(--surface-2);border:1px solid var(--border)}
 .range-toggle button{padding:5px 16px;border-radius:999px;font-size:13.5px;
@@ -391,8 +392,7 @@ html[data-mode="light"] .icon-btn .icon-moon{display:none}
 .detail-actions .btn{width:100%; padding:14px 18px; border-radius:16px; font-size:15.5px}
 body[data-nav="detail"] .app-item,body[data-nav="detail"] .config-item{cursor:pointer}
 body[data-nav="detail"] .app-actions,body[data-nav="detail"] .config-actions{display:none}
-.row-chevron{margin-inline-start:auto; color:var(--muted); font-size:20px; line-height:1}
-[dir="rtl"] .row-chevron,[dir="rtl"] .home-action-chevron{transform:scaleX(-1)}
+.row-chevron{display:inline-block; margin-inline-start:auto; color:var(--muted); font-size:20px; line-height:1}
 
 /* ---------- per-user note + plan notices (standalone cards) ---------- */
 .note-card,.notice-card{padding:0;background:transparent;border:0;box-shadow:none}
@@ -412,13 +412,12 @@ body[data-nav="detail"] .app-actions,body[data-nav="detail"] .config-actions{dis
 .notice-list li{overflow-wrap:anywhere}
 @media (min-width:960px){.note-card,.notice-card{grid-column:span 12}}
 
-/* ---------- subscription formats (compact rows like apps) ---------- */
+/* ---------- subscription formats (compact rows like servers) ---------- */
 .format-item{cursor:pointer}
 .format-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .format-item:active{opacity:.72}
 .format-icon{color:#fff}
-.format-icon svg{width:25px;height:25px;display:block}
-.format-meta small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.format-icon svg{width:21px;height:21px;display:block}
 .detail-sub{white-space:pre-wrap}
 @media (min-width:960px){.formats-card{grid-column:span 12}}
 .formats-card{order:6}
@@ -481,6 +480,49 @@ html[data-theme="orbit"] .app-connect{padding-inline-start:0}
 html[data-theme="orbit"] .app-secondary{flex-wrap:wrap}
 html[data-theme="orbit"] .app-connect,html[data-theme="orbit"] .app-guide{flex:0 0 auto;width:100%}
 
+/* ---------- compact server rows (all themes) ---------- */
+body .config-list .config-item{
+  min-height:54px; padding-block:8px; gap:10px; flex-wrap:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+body .config-list .config-item:active{opacity:.72}
+body .config-list .config-meta{min-width:0}
+body .config-list .config-meta strong{
+  display:flex; align-items:center; gap:8px; min-width:0;
+  font-size:15.5px; line-height:1.35;
+}
+body .config-list .config-name{
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+body .config-list .proto-tag{flex:0 0 auto; margin-inline-end:0}
+body .config-list .row-chevron{flex:0 0 auto; margin-inline-start:2px}
+/* Indigo (orbit): slimmer horizontal cards, still one line */
+html[data-theme="orbit"] .config-list .config-item{
+  flex:0 0 238px; flex-direction:row; align-items:center;
+  min-height:62px; padding:13px 16px; gap:8px; border-radius:20px;
+}
+
+/* Format rows match compact server rows; description lives in the sheet. */
+body .format-list .format-item{
+  min-height:54px; padding-block:8px; gap:10px; flex-wrap:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+body .format-list .format-item::after{inset-inline-start:48px}
+body .format-list .format-icon{
+  width:38px; height:38px; border-radius:10px;
+}
+body .format-list .format-meta{min-width:0}
+body .format-list .format-meta strong{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:15.5px; line-height:1.35;
+}
+body .format-list .row-chevron{flex:0 0 auto; margin-inline-start:2px}
+/* Indigo (orbit): slimmer horizontal cards, still one line */
+html[data-theme="orbit"] .format-list .format-item{
+  flex:0 0 238px; flex-direction:row; align-items:center;
+  min-height:62px; padding:11px 16px; gap:10px; border-radius:20px;
+}
+
 /* Indigo (v4) — deep indigo, sticky pill navigation, ring hero,
    servers/apps as horizontal scroll-snap cards. */
 :root{--accent:#a5b4fc;--accent-2:#c4b5fd;--on-accent:#1e1b4b;--ring-size:200px;
@@ -516,7 +558,7 @@ body[data-active-tab] .grid section.card[data-tab-panel]{display:block}
 .page-title{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;
   margin:14px 4px 16px}
 .grid{display:flex;flex-direction:column;gap:30px}
-.hero{order:1}.note-card{order:2}.notice-card{order:2}.configs-card{order:3}.apps-card{order:4}.usage-card{order:5}
+.hero{order:1}.note-card{order:2}.notice-card{order:2}.configs-card{order:3}.apps-card{order:4}
 .announce{border-radius:18px;padding:13px 16px;margin-bottom:18px;font-size:14.5px;
   background:color-mix(in srgb,var(--accent) 10%,var(--surface));
   border:1px solid color-mix(in srgb,var(--accent) 26%,transparent)}
@@ -568,7 +610,7 @@ body[data-expiry="none"] .stat-days{display:none}
 .btn.btn-primary{background:var(--btn-primary-bg,var(--accent));
   color:var(--btn-primary-text,var(--on-accent));border-color:transparent}
 .hint{font-size:13px;margin-top:11px}
-.configs-card,.apps-card,.usage-card,.note-card,.notice-card,.formats-card{background:transparent;border:0;
+.configs-card,.apps-card,.note-card,.notice-card,.formats-card{background:transparent;border:0;
   box-shadow:none;padding:0}
 .card-head{margin:0 4px 13px;align-items:baseline}
 .card-head h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
@@ -740,6 +782,26 @@ body[data-expiry="none"] .stat-days{display:none}
         </div>
       </div>
 
+      <!-- ===== Usage chart (inside account card) ===== -->
+      <div class="usage-block" id="usageBlock" aria-labelledby="usageTitle">
+        <div class="usage-head">
+          <h2 id="usageTitle" data-i18n="usageTitle">نمودار مصرف</h2>
+        </div>
+        <div class="range-toggle" role="group" aria-label="Usage range">
+          <button type="button" id="usageRangeBtn-1h" data-i18n="range1h">۱ ساعت</button>
+          <button type="button" id="usageRangeBtn-12h" data-i18n="range12h">۱۲ ساعت</button>
+          <button type="button" id="usageRangeBtn-24h" data-i18n="range24h">۲۴ ساعت</button>
+          <button type="button" id="usageRangeBtn-7d" data-i18n="range7d">۷ روز</button>
+          <button type="button" id="usageRangeBtn-30d" data-i18n="range30d">۳۰ روز</button>
+          <button type="button" id="usageRangeBtn-90d" data-i18n="range90d">۹۰ روز</button>
+        </div>
+        <p class="usage-total" id="usageNote"></p>
+        <div class="chart-wrap">
+          <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
+          <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
+        </div>
+      </div>
+
       <div class="sub-box">
         <label for="subUrlInput" data-i18n="subLink">لینک اشتراک</label>
         <div class="sub-row">
@@ -790,26 +852,6 @@ body[data-expiry="none"] .stat-days{display:none}
       <ul class="app-list format-list" id="formatList"></ul>
     </section>
 
-    <!-- ===== Usage chart ===== -->
-    <section class="card usage-card" id="usageCard" data-tab-panel="home" aria-labelledby="usageTitle">
-      <div class="card-head">
-        <h2 id="usageTitle" data-i18n="usageTitle">نمودار مصرف</h2>
-      </div>
-      <div class="range-toggle" role="group" aria-label="Usage range">
-        <button type="button" id="usageRangeBtn-1h" data-i18n="range1h">۱ ساعت</button>
-        <button type="button" id="usageRangeBtn-12h" data-i18n="range12h">۱۲ ساعت</button>
-        <button type="button" id="usageRangeBtn-24h" data-i18n="range24h">۲۴ ساعت</button>
-        <button type="button" id="usageRangeBtn-7d" data-i18n="range7d">۷ روز</button>
-        <button type="button" id="usageRangeBtn-30d" data-i18n="range30d">۳۰ روز</button>
-        <button type="button" id="usageRangeBtn-90d" data-i18n="range90d">۹۰ روز</button>
-      </div>
-      <p class="usage-total" id="usageNote"></p>
-      <div class="chart-wrap">
-        <canvas id="usageChart" height="180" role="img" aria-label=""></canvas>
-        <p class="empty usage-empty" id="usageEmpty" data-i18n="usageEmptyRange">برای این بازه داده‌ای نیست</p>
-      </div>
-    </section>
-
     <!-- ===== Apps ===== -->
     <section class="card apps-card" id="sec-apps" data-tab-panel="apps" aria-labelledby="appsTitle">
       <div class="card-head">
@@ -830,7 +872,7 @@ body[data-expiry="none"] .stat-days{display:none}
         <button class="btn btn-small copy-all-btn" id="copyAllBtn" type="button" data-i18n="copyAll">کپی همه</button>
         <button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button>
       </div>
-      <div class="search-row">
+      <div class="search-row" id="configSearchRow" hidden>
         <input id="configSearch" type="search" autocomplete="off">
       </div>
       <ul class="config-list" id="configList"></ul>
@@ -927,7 +969,7 @@ body[data-expiry="none"] .stat-days{display:none}
     "support_url": ((user.support_url|default("", true)) or ((_admin.support_url|default("", true)) if _admin else ""))|string,
     "online_at": (user.online_at|string) if user.online_at is defined and user.online_at else none,
     "note": (user.note|default("", true))|string,
-    "ip": (user.ip|default("", true))|string,
+    "last_ip": ((user.last_ip|default("", true)) or (user.online_ip|default("", true)) or (user.last_online_ip|default("", true)))|string,
     "last_client": ((user.last_client|default("", true)) or (user.user_agent|default("", true)) or (user.last_user_agent|default("", true)))|string,
     "hwid_limit": (user.hwid_limit|int) if user.hwid_limit is defined and user.hwid_limit is not none else none,
     "registered_devices": (user.registered_devices|int) if user.registered_devices is defined and user.registered_devices is not none else ((user.hwid_count|int) if user.hwid_count is defined and user.hwid_count is not none else none),
@@ -1653,13 +1695,15 @@ var PG_ASSETS = {
         .replace("{n}", fmtNum(m));
     }
     var hours = Math.floor(diff / 36e5);
-    if (hours < 24)
-      return t(lang === "en" && hours > 1 ? "relHours" : "relHour")
-        .replace("{n}", fmtNum(hours));
     var startOfDay = function (d) {
       var x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime();
     };
     var days = Math.round((startOfDay(Date.now()) - startOfDay(date)) / 864e5);
+    /* calendar yesterday reads better than "18 hours ago" in the morning */
+    if (days === 1 && hours >= 12) return t("relYesterday");
+    if (hours < 24)
+      return t(lang === "en" && hours > 1 ? "relHours" : "relHour")
+        .replace("{n}", fmtNum(hours));
     if (days <= 0) return t("today");
     if (days === 1) return t("relYesterday");
     if (days < 7) return t("relDays").replace("{n}", fmtNum(days));
@@ -1859,11 +1903,22 @@ var PG_ASSETS = {
     /* --- extra user fields the panel may provide --- */
     var note = pick(u, ["note", "notes", "comment", "description", "remark"]);
     if (note !== undefined) state.note = String(note).trim();
-    /* PasarGuard SubscriptionUserResponse.ip = last connection IP */
-    var ip = pick(u, ["ip", "last_ip", "lastIp", "online_ip", "last_online_ip"]);
-    if (ip && /^(\d{1,3}\.){3}\d{1,3}$/.test(String(ip).trim()) ||
-        ip && /^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(String(ip).trim()))
-      state.lastIp = String(ip).trim();
+    /* Stored last IP only. Panel "ip" is the page visitor's IP
+       (routers/subscription.py passes request.client.host and
+       operation/subscription.py sets user_response.ip = ip), and the
+       DB User has no ip column — the real stored IP lives in
+       user_subscription_updates, which the subscription page never
+       receives. So plain "ip" is deliberately ignored; the row stays
+       hidden until the panel exposes a stored field. */
+    var storedIp = pick(u, ["last_ip", "lastIp", "online_ip", "last_online_ip"]);
+    if (!storedIp) {
+      var updList = pick(u, ["subscription_updates", "updates"]);
+      if (Array.isArray(updList) && updList.length && updList[0])
+        storedIp = pick(updList[0], ["ip", "last_ip"]);
+    }
+    if (storedIp && (/^(\d{1,3}\.){3}\d{1,3}$/.test(String(storedIp).trim()) ||
+        /^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(String(storedIp).trim())))
+      state.lastIp = String(storedIp).trim();
     if (Object.prototype.hasOwnProperty.call(u, "hwid_limit") ||
         Object.prototype.hasOwnProperty.call(u, "hwidLimit")) {
       var hwidRaw = ("hwid_limit" in u) ? u.hwid_limit : u.hwidLimit;
@@ -2159,7 +2214,7 @@ var PG_ASSETS = {
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      ip: "203.0.113.45",
+      last_ip: "203.0.113.45",
       last_client: "v2rayNG/1.10.11 (Android)",
       hwid_limit: 3, registered_devices: 2,
       support_url: "https://t.me/example_support",
@@ -2319,9 +2374,10 @@ var PG_ASSETS = {
     } else {
       $("statOnlineRow").hidden = true;
     }
-    /* last IP (panel /info "ip") + last client, only when provided */
+    /* last IP: only a stored panel field, never the visitor IP */
     $("statIpRow").hidden = !state.lastIp;
     if (state.lastIp) $("statIp").textContent = state.lastIp;
+    /* last client, only when the panel provides it */
     $("statClientRow").hidden = !state.lastClient;
     if (state.lastClient) $("statClient").textContent = state.lastClient;
     /* device capacity: only when a limit is set (0 = unlimited)
@@ -2643,7 +2699,12 @@ var PG_ASSETS = {
     } catch (e) { return cfg.raw; }
   }
   function renderConfigs() {
-    var query = ($("configSearch").value || "").trim().toLowerCase();
+    var searchRow = $("configSearchRow");
+    var searchInput = $("configSearch");
+    /* search only earns its space with many servers */
+    if (searchRow) searchRow.hidden = state.links.length <= 8;
+    if (state.links.length <= 8 && searchInput.value) searchInput.value = "";
+    var query = (searchInput.value || "").trim().toLowerCase();
     var list = $("configList");
     list.innerHTML = "";
     var shown = state.links.filter(function (c) {
@@ -2672,63 +2733,42 @@ var PG_ASSETS = {
         configsExpanded ? "true" : "false");
     }
     visible.forEach(function (cfg) {
+      /* compact single-line row: flag + name + protocol badge + chevron.
+         Address and actions live in the detail sheet. */
       var li = document.createElement("li");
       li.className = "config-item";
+      li.tabIndex = 0;
+      li.setAttribute("role", "button");
+      li.setAttribute("aria-label", cfg.remark);
       li.innerHTML =
-        '<span class="config-meta"><strong><span class="proto-tag">' + esc(cfg.protocol) +
-        "</span>" + esc(cfg.remark) + "</strong>" +
-        (cfg.host && cfg.host !== cfg.remark
-          ? '<small class="config-host">' + esc(cfg.host) + "</small>" : "") +
-        '</span><span class="config-actions"></span>';
-      var actions = li.querySelector(".config-actions");
-      var copyBtn = document.createElement("button");
-      copyBtn.type = "button"; copyBtn.className = "btn btn-small";
-      copyBtn.textContent = t("copy");
-      copyBtn.addEventListener("click", function () { copyText(cfg.raw); });
-      actions.appendChild(copyBtn);
-      var qrBtn = document.createElement("button");
-      qrBtn.type = "button"; qrBtn.className = "btn btn-small";
-      qrBtn.textContent = "QR";
-      qrBtn.setAttribute("aria-label", "QR · " + cfg.remark);
-      qrBtn.addEventListener("click", function () { openQr(cfg.raw, cfg.remark); });
-      actions.appendChild(qrBtn);
-      if (cfg.protocol === "wireguard") {
-        var dl = document.createElement("button");
-        dl.type = "button"; dl.className = "btn btn-small";
-        dl.textContent = t("downloadConf");
-        dl.addEventListener("click", function () {
-          var blob = new Blob([wireguardConf(cfg)], { type: "text/plain" });
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = (cfg.remark.replace(/[^\w\- ]+/g, "").trim() || "wireguard") + ".conf";
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        });
-        actions.appendChild(dl);
-      }
-      if (navMode === "detail") {
-        li.tabIndex = 0; li.setAttribute("role", "button");
-        var chev2 = document.createElement("span");
-        chev2.className = "row-chevron"; chev2.textContent = "›";
-        chev2.setAttribute("aria-hidden", "true");
-        li.appendChild(chev2);
-        var openCfg = function () {
-          var acts = [
-            { label: t("copy"), primary: true,
-              onClick: function () { copyText(cfg.raw); } },
-            { label: "QR", onClick: function () { closeDetail(); openQr(cfg.raw, cfg.remark); } }
-          ];
-          if (cfg.protocol === "wireguard")
-            acts.push({ label: t("downloadConf"),
-              onClick: function () { dl.click(); } });
-          openDetail(cfg.remark,
-            cfg.protocol.toUpperCase() + (cfg.host ? " · " + cfg.host : ""), acts);
-        };
-        li.addEventListener("click", openCfg);
-        li.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCfg(); }
-        });
-      }
+        '<span class="config-meta"><strong><span class="config-name">' +
+        esc(cfg.remark) + '</span><span class="proto-tag">' +
+        esc(cfg.protocol) + "</span></strong></span>" +
+        '<span class="row-chevron" aria-hidden="true">›</span>';
+      var downloadConf = function () {
+        var blob = new Blob([wireguardConf(cfg)], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (cfg.remark.replace(/[^\w\- ]+/g, "").trim() || "wireguard") + ".conf";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      };
+      var openCfg = function () {
+        var acts = [
+          { label: t("copy"), primary: true,
+            onClick: function () { copyText(cfg.raw); } },
+          { label: "QR",
+            onClick: function () { closeDetail(); openQr(cfg.raw, cfg.remark); } }
+        ];
+        if (cfg.protocol === "wireguard")
+          acts.push({ label: t("downloadConf"), onClick: downloadConf });
+        openDetail(cfg.remark,
+          cfg.protocol.toUpperCase() + (cfg.host ? " · " + cfg.host : ""), acts);
+      };
+      li.addEventListener("click", openCfg);
+      li.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCfg(); }
+      });
       list.appendChild(li);
     });
   }
@@ -2736,8 +2776,8 @@ var PG_ASSETS = {
   function renderChart() {
     var canvas = $("usageChart"), empty = $("usageEmpty");
     var points = state.usage;
-    var usageCard = $("usageCard");
-    if (usageCard) usageCard.hidden = false;
+    var usageBlock = $("usageBlock");
+    if (usageBlock) usageBlock.hidden = false;
     USAGE_RANGES.forEach(function (r) {
       var btn = $("usageRangeBtn-" + r.id);
       if (!btn) return;
@@ -2918,8 +2958,8 @@ var PG_ASSETS = {
       li.innerHTML =
         '<span class="app-icon format-icon" aria-hidden="true" style="background:' +
         f.color + '">' + formatIcon(f) + "</span>" +
-        '<span class="app-meta format-meta"><strong>' + esc(f.name) + "</strong>" +
-        "<small>" + esc(desc) + "</small></span>" +
+        '<span class="app-meta format-meta"><strong>' + esc(f.name) +
+        "</strong></span>" +
         '<span class="row-chevron" aria-hidden="true">›</span>';
       var open = function () {
         openDetail(f.name, desc + "\n" + url, [
@@ -3075,11 +3115,11 @@ var PG_ASSETS = {
     /* graphite: accordion section heads */
     if (navMode === "accordion") {
       if (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 760) {
-        ["sec-apps", "usageCard", "sec-formats"].forEach(function (id) {
+        ["sec-apps", "sec-formats"].forEach(function (id) {
           var el = $(id); if (el && el.classList) el.classList.add("is-collapsed");
         });
       }
-      document.querySelectorAll(".configs-card .card-head, .apps-card .card-head, .usage-card .card-head, .formats-card .card-head")
+      document.querySelectorAll(".configs-card .card-head, .apps-card .card-head, .formats-card .card-head")
         .forEach(function (head) {
           head.setAttribute("role", "button");
           head.tabIndex = 0;
