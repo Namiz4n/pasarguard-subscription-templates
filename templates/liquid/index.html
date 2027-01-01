@@ -190,8 +190,7 @@ html[data-mode="light"] .icon-btn .icon-moon{display:none}
 /* opt-in hero pieces: themes that use them override display */
 .hero-number{display:none}
 .stat-online{display:none}
-.stat-client,.stat-devices{display:flex}
-.stat-grid .stat-client::before{background-color:#ff9f0a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='4'/%3E%3Cpath d='M9 9h.01M15 9h.01M9 15h6'/%3E%3C/svg%3E")}
+.stat-devices{display:flex}
 .stat-grid .stat-devices::before{background-color:#64d2ff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M12 18h.01'/%3E%3C/svg%3E")}
 .page-title{display:none}
 .bar-wrap{display:none; margin-bottom:18px}
@@ -1094,7 +1093,6 @@ body[data-active-tab="apps"] .grid section.card:not([data-tab-panel="apps"]){dis
             <div class="stat stat-days"><dt data-i18n="daysLeft">روز باقی‌مانده</dt><dd id="statDays">–</dd></div>
             <div class="stat stat-wide stat-expiry"><dt data-i18n="expiry">تاریخ انقضا</dt><dd id="statExpiry">–</dd></div>
             <div class="stat stat-wide stat-online" id="statOnlineRow" hidden><dt data-i18n="lastOnline">آخرین اتصال</dt><dd id="statOnline">–</dd></div>
-            <div class="stat stat-wide stat-client" id="statClientRow" hidden><dt data-i18n="lastClient">آخرین کلاینت</dt><dd id="statClient">–</dd></div>
             <div class="stat stat-wide stat-devices" id="statDevicesRow" hidden><dt data-i18n="deviceCapacity">ظرفیت مجاز دستگاه</dt><dd id="statDevices">–</dd></div>
           </dl>
           <p class="warning" id="warningLine" hidden role="status"></p>
@@ -1293,7 +1291,6 @@ body[data-active-tab="apps"] .grid section.card:not([data-tab-panel="apps"]){dis
     "support_url": ((user.support_url|default("", true)) or ((_admin.support_url|default("", true)) if _admin else ""))|string,
     "online_at": (user.online_at|string) if user.online_at is defined and user.online_at else none,
     "note": (user.note|default("", true))|string,
-    "last_client": ((user.last_client|default("", true)) or (user.user_agent|default("", true)) or (user.last_user_agent|default("", true)))|string,
     "hwid_limit": (user.hwid_limit|int) if user.hwid_limit is defined and user.hwid_limit is not none else none,
     "registered_devices": (user.registered_devices|int) if user.registered_devices is defined and user.registered_devices is not none else ((user.hwid_count|int) if user.hwid_count is defined and user.hwid_count is not none else none),
     "next_plan": ({
@@ -1742,7 +1739,7 @@ var PG_ASSETS = {
       serversCount: "سرور", ofTotal: "از", percentRemaining: "درصد حجم باقی مانده است",
       chartLabel: "نمودار مصرف", appsCount: "برنامه",
       noteLabel: "یادداشت",
-      deviceCapacity: "ظرفیت مجاز دستگاه", lastClient: "آخرین کلاینت",
+      deviceCapacity: "ظرفیت مجاز دستگاه",
       relMinute: "{n} دقیقه پیش", relHour: "{n} ساعت پیش",
       relYesterday: "دیروز", relDays: "{n} روز پیش", relWeeks: "{n} هفته پیش",
       onlineNow: "آنلاین", deviceUnit: "دستگاه",
@@ -1801,7 +1798,7 @@ var PG_ASSETS = {
       serversCount: "servers", ofTotal: "of", percentRemaining: "percent of data remaining",
       chartLabel: "Usage chart", appsCount: "apps",
       noteLabel: "Note",
-      deviceCapacity: "Device capacity", lastClient: "Last client",
+      deviceCapacity: "Device capacity",
       relMinute: "{n} min ago", relMinutes: "{n} minutes ago",
       relHour: "{n} hour ago", relHours: "{n} hours ago",
       relYesterday: "Yesterday", relDays: "{n} days ago",
@@ -1936,7 +1933,7 @@ var PG_ASSETS = {
     username: "", status: "unknown", used: null, limit: null,
     expire: null, onlineAt: null, subUrl: "", announce: "",
     announceUrl: "", supportUrl: "", links: [], apps: [], usage: [],
-    note: "", lastClient: "", statusEmoji: "",
+    note: "", statusEmoji: "",
     profileTitle: "", updateInterval: null, hwidLimit: null,
     hwidLimitSet: false,
     deviceCount: null, nextPlan: null, activationDeadline: null,
@@ -2150,35 +2147,6 @@ var PG_ASSETS = {
     });
   }
 
-  /* Turn a raw User-Agent into a friendly app name (+ version).
-     Panel does not expose last client in /info yet; this wires the
-     row defensively for when/if it does (client updates store
-     user_agent server-side). */
-  function friendlyClient(raw) {
-    var ua = String(raw || "").trim();
-    if (!ua) return "";
-    var known = [
-      [/v2rayng/i, "v2rayNG"], [/v2rayn/i, "v2rayN"], [/happ/i, "Happ"],
-      [/hiddify/i, "Hiddify"], [/streisand/i, "Streisand"],
-      [/shadowrocket/i, "Shadowrocket"], [/foxray/i, "FoXray"],
-      [/nekobox/i, "NekoBox"], [/nekoray/i, "NekoRay"],
-      [/sing-box|sfa|sfi|sfm/i, "sing-box"], [/v2box/i, "V2Box"],
-      [/onexray/i, "OneXray"], [/karing/i, "Karing"],
-      [/clash[\s_-]?verge/i, "Clash Verge"],
-      [/clash[\s_-]?meta|mihomo/i, "Clash Meta"], [/clash/i, "Clash"],
-      [/flclash/i, "FlClash"], [/stash/i, "Stash"], [/surge/i, "Surge"],
-      [/quantumult/i, "Quantumult X"], [/loon/i, "Loon"],
-      [/outline/i, "Outline"], [/wireguard/i, "WireGuard"],
-      [/throne/i, "Throne"], [/husi/i, "Husi"], [/exclave/i, "Exclave"]
-    ];
-    var name = "";
-    for (var i = 0; i < known.length; i++)
-      if (known[i][0].test(ua)) { name = known[i][1]; break; }
-    var ver = /(?:^|[\s/(_-])v?(\d+\.\d+(?:\.\d+)?)/.exec(ua);
-    if (name) return ver ? name + " " + ver[1] : name;
-    var first = ua.split(/[\s/(]/)[0].trim();
-    return first.length > 28 ? first.slice(0, 28) + "…" : first;
-  }
 
   /* ---------------- normalization (defensive) ---------------- */
   function normalizeStatus(raw) {
@@ -2246,17 +2214,6 @@ var PG_ASSETS = {
         }
       }
     }
-    var clientRaw = pick(u, ["last_client", "lastClient", "client",
-      "user_agent", "last_user_agent", "sub_user_agent", "client_name"]);
-    if (!clientRaw) {
-      var upd = pick(u, ["last_update", "client_update", "sub_update",
-        "last_client_update", "subscription_update"]);
-      if (Array.isArray(upd)) upd = upd[0];
-      if (!upd && Array.isArray(u.updates)) upd = u.updates[0];
-      if (upd && typeof upd === "object")
-        clientRaw = pick(upd, ["user_agent", "client", "name", "app"]);
-    }
-    if (clientRaw) state.lastClient = friendlyClient(String(clientRaw));
     var deviceCount = toNumber(pick(u, ["registered_devices", "hwid_count",
       "device_count", "devices", "registered_device_count"]));
     if (deviceCount !== null && deviceCount >= 0) state.deviceCount = deviceCount;
@@ -2564,7 +2521,6 @@ var PG_ASSETS = {
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      last_client: "v2rayNG/1.10.11 (Android)",
       hwid_limit: 3, registered_devices: 2,
       support_url: "https://t.me/example_support",
       profile_title: "Namizan",
@@ -2725,9 +2681,6 @@ var PG_ASSETS = {
     } else {
       $("statOnlineRow").hidden = true;
     }
-    /* last client, only when the panel provides it */
-    $("statClientRow").hidden = !state.lastClient;
-    if (state.lastClient) $("statClient").textContent = state.lastClient;
     /* device capacity: only when a limit is set (0 = unlimited)
        or devices are registered — no "unlimited" noise otherwise */
     var showDevices = state.hwidLimitSet ||
