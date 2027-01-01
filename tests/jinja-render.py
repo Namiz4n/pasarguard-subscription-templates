@@ -119,7 +119,7 @@ def main():
                     assert data["user"]["note"] == "یادداشت کاربر </script><b>x</b>", data["user"]["note"]
                     assert data["user"]["status"] == "active", data["user"]["status"]
                     assert "ip" not in data["user"] and "last_ip" not in data["user"]
-                    assert data["user"]["last_client"] == "v2rayNG/1.10.11"
+                    assert "last_client" not in data["user"] and "user_agent" not in data["user"]
                     assert data["user"]["hwid_limit"] == 1
                     assert "groups" not in data["user"]
                     assert data["user"]["next_plan"]["add_remaining_traffic"] is True

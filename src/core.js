@@ -55,7 +55,7 @@
       serversCount: "سرور", ofTotal: "از", percentRemaining: "درصد حجم باقی مانده است",
       chartLabel: "نمودار مصرف", appsCount: "برنامه",
       noteLabel: "یادداشت",
-      deviceCapacity: "ظرفیت مجاز دستگاه", lastClient: "آخرین کلاینت",
+      deviceCapacity: "ظرفیت مجاز دستگاه",
       relMinute: "{n} دقیقه پیش", relHour: "{n} ساعت پیش",
       relYesterday: "دیروز", relDays: "{n} روز پیش", relWeeks: "{n} هفته پیش",
       onlineNow: "آنلاین", deviceUnit: "دستگاه",
@@ -114,7 +114,7 @@
       serversCount: "servers", ofTotal: "of", percentRemaining: "percent of data remaining",
       chartLabel: "Usage chart", appsCount: "apps",
       noteLabel: "Note",
-      deviceCapacity: "Device capacity", lastClient: "Last client",
+      deviceCapacity: "Device capacity",
       relMinute: "{n} min ago", relMinutes: "{n} minutes ago",
       relHour: "{n} hour ago", relHours: "{n} hours ago",
       relYesterday: "Yesterday", relDays: "{n} days ago",
@@ -249,7 +249,7 @@
     username: "", status: "unknown", used: null, limit: null,
     expire: null, onlineAt: null, subUrl: "", announce: "",
     announceUrl: "", supportUrl: "", links: [], apps: [], usage: [],
-    note: "", lastClient: "", statusEmoji: "",
+    note: "", statusEmoji: "",
     profileTitle: "", updateInterval: null, hwidLimit: null,
     hwidLimitSet: false,
     deviceCount: null, nextPlan: null, activationDeadline: null,
@@ -463,35 +463,6 @@
     });
   }
 
-  /* Turn a raw User-Agent into a friendly app name (+ version).
-     Panel does not expose last client in /info yet; this wires the
-     row defensively for when/if it does (client updates store
-     user_agent server-side). */
-  function friendlyClient(raw) {
-    var ua = String(raw || "").trim();
-    if (!ua) return "";
-    var known = [
-      [/v2rayng/i, "v2rayNG"], [/v2rayn/i, "v2rayN"], [/happ/i, "Happ"],
-      [/hiddify/i, "Hiddify"], [/streisand/i, "Streisand"],
-      [/shadowrocket/i, "Shadowrocket"], [/foxray/i, "FoXray"],
-      [/nekobox/i, "NekoBox"], [/nekoray/i, "NekoRay"],
-      [/sing-box|sfa|sfi|sfm/i, "sing-box"], [/v2box/i, "V2Box"],
-      [/onexray/i, "OneXray"], [/karing/i, "Karing"],
-      [/clash[\s_-]?verge/i, "Clash Verge"],
-      [/clash[\s_-]?meta|mihomo/i, "Clash Meta"], [/clash/i, "Clash"],
-      [/flclash/i, "FlClash"], [/stash/i, "Stash"], [/surge/i, "Surge"],
-      [/quantumult/i, "Quantumult X"], [/loon/i, "Loon"],
-      [/outline/i, "Outline"], [/wireguard/i, "WireGuard"],
-      [/throne/i, "Throne"], [/husi/i, "Husi"], [/exclave/i, "Exclave"]
-    ];
-    var name = "";
-    for (var i = 0; i < known.length; i++)
-      if (known[i][0].test(ua)) { name = known[i][1]; break; }
-    var ver = /(?:^|[\s/(_-])v?(\d+\.\d+(?:\.\d+)?)/.exec(ua);
-    if (name) return ver ? name + " " + ver[1] : name;
-    var first = ua.split(/[\s/(]/)[0].trim();
-    return first.length > 28 ? first.slice(0, 28) + "…" : first;
-  }
 
   /* ---------------- normalization (defensive) ---------------- */
   function normalizeStatus(raw) {
@@ -559,17 +530,6 @@
         }
       }
     }
-    var clientRaw = pick(u, ["last_client", "lastClient", "client",
-      "user_agent", "last_user_agent", "sub_user_agent", "client_name"]);
-    if (!clientRaw) {
-      var upd = pick(u, ["last_update", "client_update", "sub_update",
-        "last_client_update", "subscription_update"]);
-      if (Array.isArray(upd)) upd = upd[0];
-      if (!upd && Array.isArray(u.updates)) upd = u.updates[0];
-      if (upd && typeof upd === "object")
-        clientRaw = pick(upd, ["user_agent", "client", "name", "app"]);
-    }
-    if (clientRaw) state.lastClient = friendlyClient(String(clientRaw));
     var deviceCount = toNumber(pick(u, ["registered_devices", "hwid_count",
       "device_count", "devices", "registered_device_count"]));
     if (deviceCount !== null && deviceCount >= 0) state.deviceCount = deviceCount;
@@ -877,7 +837,6 @@
       subscription_url: "https://panel.example.com/sub/demo-token-123",
       note: lang === "fa" ? "اشتراک ویژهٔ مشتری قدیمی — تمدید با تخفیف."
                           : "Loyal customer — renewal discount applies.",
-      last_client: "v2rayNG/1.10.11 (Android)",
       hwid_limit: 3, registered_devices: 2,
       support_url: "https://t.me/example_support",
       profile_title: "Namizan",
@@ -1038,9 +997,6 @@
     } else {
       $("statOnlineRow").hidden = true;
     }
-    /* last client, only when the panel provides it */
-    $("statClientRow").hidden = !state.lastClient;
-    if (state.lastClient) $("statClient").textContent = state.lastClient;
     /* device capacity: only when a limit is set (0 = unlimited)
        or devices are registered — no "unlimited" noise otherwise */
     var showDevices = state.hwidLimitSet ||

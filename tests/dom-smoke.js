@@ -190,10 +190,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.autoUpdate.textContent);
   check("no last IP row anywhere",
         els.statIpRow === undefined && els.statIp === undefined);
-  check("demo last client row (friendly UA)",
-        els.statClientRow.hidden === false &&
-        els.statClient.textContent === "v2rayNG 1.10.11",
-        els.statClient.textContent);
+  check("no last client row anywhere",
+        els.statClientRow === undefined && els.statClient === undefined);
   check("demo device capacity row (2 of 3)",
         els.statDevicesRow.hidden === false &&
         els.statDevices.textContent === "۲ از ۳ دستگاه",
@@ -439,9 +437,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.usageEmpty.hidden === false &&
         els.usageEmpty.textContent.includes("برای این بازه داده‌ای نیست"),
         els.usageEmpty.textContent);
-  check("note/notice/ip/client/devices hidden when panel gives nothing",
+  check("note/notice/devices hidden when panel gives nothing",
         els["sec-note"].hidden === true && els["sec-notice"].hidden === true &&
-        els.statClientRow.hidden === true &&
         els.statDevicesRow.hidden === true);
 
   /* ---------- 5c. bare support, on_hold, empty announce, deadlines ---------- */
@@ -511,7 +508,7 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check("last connection online state kept",
         els.statOnline.textContent === "آنلاین", els.statOnline.textContent);
 
-  /* ---------- 5e. last client/capacity defensive fields ---------- */
+  /* ---------- 5e. panel ip/client fields ignored; capacity ---------- */
   const embeddedClient = "<!--\n-->" + JSON.stringify({
     user: { username: "cli.user", status: "active", used_traffic: 1,
             data_limit: 0, expire: null, ip: "198.51.100.7",
@@ -523,12 +520,9 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   els = bootScenario({ search: "", embeddedText: embeddedClient,
                        fetchImpl: () => Promise.reject(new Error("404")) });
   await tick();
-  check("panel ip fields produce no IP row",
-        els.statIpRow === undefined && els.statIp === undefined);
-  check("last client from client-update user_agent",
-        els.statClientRow.hidden === false &&
-        els.statClient.textContent === "Happ 2.5.1",
-        els.statClient.textContent);
+  check("panel ip/client fields produce no IP or client row",
+        els.statIpRow === undefined && els.statIp === undefined &&
+        els.statClientRow === undefined && els.statClient === undefined);
   check("hwid_limit 0 shows unlimited capacity",
         els.statDevicesRow.hidden === false &&
         els.statDevices.textContent === "نامحدود",
@@ -678,8 +672,11 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     !tplSrc.includes("sec-details") && !tplSrc.includes("جزئیات اشتراک") &&
     !coreSrc.includes("renderDetails") && tplSrc.includes("sec-note") &&
     tplSrc.includes("sec-notice"));
-  check("last connection/client/devices grouped in home card",
-    /stat-expiry[\s\S]*?stat-online[\s\S]*?stat-client[\s\S]*?stat-devices/.test(tplSrc) &&
+  check("last connection/devices grouped in home card, no client row",
+    /stat-expiry[\s\S]*?stat-online[\s\S]*?stat-devices/.test(tplSrc) &&
+    !tplSrc.includes("statClientRow") && !tplSrc.includes("stat-client") &&
+    !tplSrc.includes("last_client") && !coreSrc.includes("lastClient") &&
+    !coreSrc.includes("friendlyClient") &&
     ["1h","12h","24h","7d","30d","90d"].every(r =>
       tplSrc.includes("usageRangeBtn-" + r)) &&
     tplSrc.includes("copyAllBtn") && tplSrc.includes("configsToggle") &&
