@@ -18,7 +18,7 @@ Each number matches the installer menu. Click any image to open it at full quali
 
 ### 2. [Aurora](templates/aurora/) — Top segmented control
 
-[<img src="screenshots/aurora-preview.svg" width="1000" alt="aurora preview">](screenshots/aurora-preview.svg)
+[<img src="screenshots/aurora-preview.svg?v=2" width="1000" alt="aurora preview">](screenshots/aurora-preview.svg)
 
 ### 3. [Midnight](templates/midnight/) — True black, detail bottom sheets
 

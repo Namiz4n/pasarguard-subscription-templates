@@ -18,7 +18,7 @@
 
 ### 2. [Aurora](templates/aurora/) — منوی انتخابی بالای صفحه
 
-[<img src="screenshots/aurora-preview.svg" width="1000" alt="aurora preview">](screenshots/aurora-preview.svg)
+[<img src="screenshots/aurora-preview.svg?v=2" width="1000" alt="aurora preview">](screenshots/aurora-preview.svg)
 
 ### 3. [Midnight](templates/midnight/) — مشکی خالص، جزئیات با شیت پایین
 
