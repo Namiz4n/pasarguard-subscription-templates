@@ -2,7 +2,7 @@
 
 Top segmented control navigation, light, violet gradient hero with ring.
 
-**Persian:** ناوبری سگمنت بالای صفحه، روشن، هیروی گرادیانی بنفش با حلقهٔ حجم.
+**Persian:** ناوبری منوی انتخابی بالای صفحه، روشن، هیروی گرادیانی بنفش با حلقهٔ حجم.
 
 - Single self-contained `index.html` — no build step, no CDN, no third-party requests.
 - Persian/English toggle (RTL/LTR, Jalali dates in Persian), dark/light modes.

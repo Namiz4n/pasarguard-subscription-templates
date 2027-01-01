@@ -16,7 +16,7 @@
 
 [<img src="screenshots/bento-preview.svg" width="1000" alt="bento preview">](screenshots/bento-preview.svg)
 
-### 2. [Aurora](templates/aurora/) — سگمنت بالای صفحه
+### 2. [Aurora](templates/aurora/) — منوی انتخابی بالای صفحه
 
 [<img src="screenshots/aurora-preview.svg" width="1000" alt="aurora preview">](screenshots/aurora-preview.svg)
 

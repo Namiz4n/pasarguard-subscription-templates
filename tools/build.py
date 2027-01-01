@@ -31,7 +31,7 @@ THEMES = [
          modes=["dark", "light"], default="dark", c1="#0a84ff", c2="#5e5ce6"),
     dict(slug="aurora", name="Aurora", name_fa="آرورا",
          desc="Top segmented control navigation, light, violet gradient hero with ring.",
-         desc_fa="ناوبری سگمنت بالای صفحه، روشن، هیروی گرادیانی بنفش با حلقهٔ حجم.",
+         desc_fa="ناوبری منوی انتخابی بالای صفحه، روشن، هیروی گرادیانی بنفش با حلقهٔ حجم.",
          modes=["light", "dark"], default="light", c1="#5b5bd6", c2="#0096c7"),
     dict(slug="midnight", name="Midnight", name_fa="نیمه‌شب",
          desc="True-black OLED, huge ring; list rows open detail sheets.",
