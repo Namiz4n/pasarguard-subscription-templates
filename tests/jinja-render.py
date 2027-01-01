@@ -116,6 +116,7 @@ def main():
                 data = embedded_json(html)
                 if name == "full":
                     assert data["user"]["username"] == "EBi"
+                    assert data["user"]["note"] == "یادداشت کاربر </script><b>x</b>", data["user"]["note"]
                     assert data["user"]["status"] == "active", data["user"]["status"]
                     assert "ip" not in data["user"] and "last_ip" not in data["user"]
                     assert data["user"]["last_client"] == "v2rayNG/1.10.11"
@@ -125,6 +126,7 @@ def main():
                     assert data["apps"][0]["platform"] == "android"
                     assert data["apps"][0]["recommended"] is True
                 if name == "minimal":
+                    assert data["user"]["note"] == ""
                     assert data["user"]["hwid_limit"] is None
                     assert "ip" not in data["user"]
                 if name == "no-user":

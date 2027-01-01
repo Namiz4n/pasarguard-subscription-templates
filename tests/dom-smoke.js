@@ -379,6 +379,42 @@ const tick = () => new Promise(r => setTimeout(r, 30));
         els.usageNote.textContent);
   check("api days left", /۱۰/.test(els.statDays.textContent), els.statDays.textContent);
 
+  /* ---------- 5a2. embedded note survives empty /info refresh ---------- */
+  const embeddedNote = "<!--\n-->" + JSON.stringify({
+    user: { username: "note.user", status: "active", used_traffic: 1,
+            data_limit: 10737418240,
+            expire: Math.floor(Date.now() / 1000) + 86400 * 30,
+            note: "یادداشت مهم کاربر",
+            subscription_url: "https://panel.example.com/sub/testtoken" },
+    links: ["vless://uuid@de.example.com:443?security=tls#Germany"],
+    apps: [], announce: "", announce_url: ""
+  }) + "<!--\n-->";
+  let infoCalls = 0;
+  els = bootScenario({ search: "", embeddedText: embeddedNote,
+    fetchImpl: (url) => {
+      if (!url.split("?")[0].endsWith("/info"))
+        return Promise.reject(new Error("404"));
+      infoCalls++;
+      return Promise.resolve({ ok: true, text: () => Promise.resolve(JSON.stringify({
+        username: "note.user", status: "active", used_traffic: 2,
+        data_limit: 10737418240,
+        expire: Math.floor(Date.now() / 1000) + 86400 * 30,
+        note: infoCalls === 1 ? "" : "   ",
+        subscription_url: "https://panel.example.com/sub/testtoken"
+      })) });
+    } });
+  await tick();
+  check("embedded note survives /info refresh with note:\"\"",
+        els["sec-note"].hidden === false &&
+        els.noteText.textContent === "یادداشت مهم کاربر",
+        els.noteText.textContent);
+  els.refreshBtn._listeners.click[0]();
+  await tick();
+  check("embedded note survives whitespace-only note refresh",
+        infoCalls === 2 && els["sec-note"].hidden === false &&
+        els.noteText.textContent === "یادداشت مهم کاربر",
+        els.noteText.textContent);
+
   /* ---------- 5b. panel with NO apps + unlimited/no-expiry user ---------- */
   const embeddedEmpty = "<!--\n-->" + JSON.stringify({
     user: { username: "free.user", status: "active", used_traffic: 17179869184,
