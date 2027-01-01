@@ -662,13 +662,17 @@ const tick = () => new Promise(r => setTimeout(r, 30));
     coreSrc.includes("/usage?period=") &&
     !coreSrc.includes("usageDayBtn"));
   const baseCss = fs.readFileSync(path.join(ROOT, "src/base.css"), "utf8");
-  check("desktop grid: full-width hero, 7/5 pair, 4-col formats, align start",
+  check("desktop grid: shell-aligned header, balanced columns, capped link",
     baseCss.includes("@media (min-width:960px)") &&
-    baseCss.includes("align-items:start") &&
+    baseCss.includes("--desktop-shell-w:1120px") &&
+    baseCss.includes("padding-inline:max(24px,calc((100% - var(--desktop-shell-w))/2))") &&
     baseCss.includes("body .grid>.hero{grid-column:span 12") &&
     baseCss.includes("body .grid>.configs-card{grid-column:span 7") &&
-    baseCss.includes("body .grid>.apps-card{grid-column:span 5") &&
-    baseCss.includes("grid-template-columns:repeat(4,minmax(0,1fr))") &&
+    baseCss.includes("grid-column:span 5;grid-row:span 2") &&
+    baseCss.includes("body .grid>.formats-card{grid-column:span 7") &&
+    baseCss.includes("grid-template-columns:repeat(2,minmax(0,1fr))") &&
+    baseCss.includes("width:min(760px,100%)") &&
+    baseCss.includes("#copySubBtn{flex:0 0 220px}") &&
     baseCss.includes('grid-template-areas:"head head" "body usage" "sub sub"'));
   check("chart peaks have headroom padding",
     coreSrc.includes("padT = 32") && coreSrc.includes("maxHead = max * 1.08"));

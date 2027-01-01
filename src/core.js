@@ -1411,7 +1411,16 @@
     canvas.setAttribute("aria-label", t("chartLabel"));
     var dpr = window.devicePixelRatio || 1;
     var width = canvas.clientWidth || canvas.parentElement.clientWidth || 320;
+    /* Desktop: draw at the height the balanced account card gives
+       the chart (instead of stretching a fixed 180px bitmap). */
     var height = 180;
+    if (window.innerWidth >= 960 && canvas.parentElement) {
+      var wrapStyle = getComputedStyle(canvas.parentElement);
+      var wrapPad = (parseFloat(wrapStyle.paddingTop) || 0) +
+        (parseFloat(wrapStyle.paddingBottom) || 0);
+      height = Math.max(180,
+        (canvas.parentElement.clientHeight || 0) - wrapPad);
+    }
     canvas.width = width * dpr; canvas.height = height * dpr;
     canvas.style.height = height + "px";
     var ctx = canvas.getContext("2d");

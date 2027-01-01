@@ -619,16 +619,23 @@ html[data-theme="orbit"] .app-list .app-item{
 html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
 
 /* ---------- desktop layout (>=960px) ----------
-   Mobile keeps its approved single column. On desktop the shell
-   widens and sections form a balanced grid instead of stretching
-   one narrow column: account card full width with stats and chart
-   side by side, servers/apps as a 7/5 pair, formats as a 4-column
-   row grid so no row spans the whole page empty. */
+   Mobile keeps its approved single column. On desktop the header
+   content and shell share exact edges. The account card balances
+   stats against the chart, the subscription row is capped, and
+   Servers + Formats form one column beside Connect so neither
+   side leaves a black void. */
 @media (min-width:960px){
-  body .shell{width:min(1120px,calc(100% - 48px));padding-top:26px}
-  html[data-theme="aurora"] body .shell{width:min(980px,calc(100% - 48px))}
-  html[data-theme="liquid"] body .shell{width:min(880px,calc(100% - 48px))}
-  html[data-theme="minimal"] body .shell{width:min(1040px,calc(100% - 48px))}
+  html{--desktop-shell-w:1120px}
+  html[data-theme="aurora"]{--desktop-shell-w:980px}
+  html[data-theme="liquid"]{--desktop-shell-w:880px}
+  html[data-theme="minimal"]{--desktop-shell-w:1040px}
+  html[data-theme="neon"]{--desktop-shell-w:960px}
+  html body .topbar{
+    padding-inline:max(24px,calc((100% - var(--desktop-shell-w))/2));
+  }
+  body .shell{
+    width:min(var(--desktop-shell-w),calc(100% - 48px));padding-top:26px;
+  }
   body .grid{
     display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
     gap:18px;align-items:start;
@@ -639,41 +646,119 @@ html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
   body .grid:has(>.notice-card[hidden])>.note-card,
   body .grid:has(>.note-card[hidden])>.notice-card{grid-column:span 12}
   body .grid>.configs-card{grid-column:span 7;order:3;margin-top:0}
-  body .grid>.apps-card{grid-column:span 5;order:4;margin-top:0}
-  body .grid>.formats-card{grid-column:span 12;order:6;margin-top:0}
+  body .grid>.apps-card{
+    grid-column:span 5;grid-row:span 2;order:4;margin-top:0;
+  }
+  body .grid>.formats-card{grid-column:span 7;order:6;margin-top:0}
   body .grid>section{min-width:0}
+  /* Expanded cards fill their column; collapsed cards stay compact. */
+  body[data-active-tab] .grid>section.card.accordion-card:not(.is-collapsed){
+    align-self:stretch;display:flex;flex-direction:column;
+  }
+  body .grid>section.accordion-card:not(.is-collapsed)>.accordion-body{
+    flex:1 1 auto;min-height:0;
+  }
+  body .grid>section.accordion-card:not(.is-collapsed) .accordion-inner{
+    display:flex;flex-direction:column;height:auto;min-height:0;
+  }
+  body .grid>.configs-card:not(.is-collapsed) .config-list,
+  body .grid>.apps-card:not(.is-collapsed) .app-list{
+    flex:1 1 auto;min-height:0;
+  }
+  body .grid>.configs-card:not(.is-collapsed) .config-item{
+    flex:1 1 54px;
+  }
+  body .grid>.apps-card:not(.is-collapsed) .app-item{
+    flex:1 1 68px;
+  }
   /* account card: stats and chart side by side, link below */
   body[data-active-tab] .grid>section.card.hero[data-tab-panel]{
-    display:grid;column-gap:34px;align-items:start;
+    display:grid;column-gap:34px;align-items:stretch;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-areas:"head head" "body usage" "sub sub";
   }
-  body .hero .hero-head{grid-area:head}
-  body .hero .hero-body{grid-area:body;min-width:0;margin-top:20px}
+  body .hero .hero-head{
+    grid-area:head;justify-content:flex-start;
+  }
+  body .hero .status-pill{margin-inline-start:2px}
+  body .hero .hero-body{
+    grid-area:body;min-width:0;min-height:0;margin-top:20px;
+    display:flex;flex-direction:column;align-items:stretch;
+  }
+  body .hero .hero-stats{
+    min-width:0;flex:1 1 auto;display:flex;flex-direction:column;
+  }
+  body .hero .stat-grid{
+    flex:1 1 auto;display:flex;flex-direction:column;gap:0;
+  }
+  body .hero .stat-grid .stat{flex:1 1 auto}
   body .hero .usage-block{
-    grid-area:usage;min-width:0;margin-top:20px;
+    grid-area:usage;min-width:0;min-height:0;margin-top:20px;
+    display:flex;flex-direction:column;
     border-top:0;padding-top:0;
     border-inline-start:1px solid var(--border);padding-inline-start:34px;
   }
-  body .hero .sub-box{grid-area:sub}
-  body .hero .hero-stats{min-width:0}
+  body .hero .chart-wrap{
+    flex:1 1 0;min-height:204px;display:flex;flex-direction:column;
+  }
+  body .hero #usageChart{flex:1 1 0;min-height:180px}
+  body .hero .usage-empty{flex:1 1 0;height:auto;min-height:180px}
+  body .hero .sub-box{
+    grid-area:sub;width:min(760px,100%);justify-self:start;
+  }
+  body .hero .sub-row{flex-wrap:nowrap}
+  body .hero .sub-row input{flex:1 1 auto;min-width:0}
+  body .hero .sub-row #copySubBtn{flex:0 0 220px}
+  body .hero .sub-row #qrSubBtn{flex:0 0 92px}
   body .range-toggle button{padding-inline:8px;font-size:13px}
-  /* formats: four compact columns, never one stretched row */
+  /* Formats sit under Servers in the same column: two compact
+     columns, rows filling the card instead of stretching wide. */
+  body .grid>.formats-card:not(.is-collapsed) .format-list{
+    flex:1 1 auto;min-height:0;
+  }
   body .format-list{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-    column-gap:30px;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:1fr;column-gap:30px;
   }
   body .format-list .format-item{min-width:0}
+  /* Desktop connect card carries the tall column: larger tiles and
+     app icons so stretched rows read as spacious, not empty. */
+  body .device-tile{min-height:104px;padding-block:15px 12px}
+  body .device-tile-icon{width:48px;height:48px;border-radius:14px}
+  body .device-tile-icon svg{width:26px;height:26px}
+  body .app-list .app-icon{width:52px;height:52px;border-radius:14px}
+  body .format-list .app-icon.format-icon{
+    width:38px;height:38px;border-radius:10px;
+  }
+  body .app-list .app-meta strong{font-size:16.5px}
   /* tab themes: the open tab uses the full shell, lists in 2 columns */
   html[data-theme="aurora"] body .grid>.configs-card,
   html[data-theme="aurora"] body .grid>.apps-card,
+  html[data-theme="aurora"] body .grid>.formats-card,
   html[data-theme="liquid"] body .grid>.configs-card,
-  html[data-theme="liquid"] body .grid>.apps-card{grid-column:span 12}
+  html[data-theme="liquid"] body .grid>.apps-card,
+  html[data-theme="liquid"] body .grid>.formats-card{
+    grid-column:span 12;grid-row:auto;
+  }
+  html[data-theme="aurora"] body .format-list,
+  html[data-theme="liquid"] body .format-list{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
   html[data-theme="aurora"] body .app-list:not(.format-list),
   html[data-theme="aurora"] body .config-list,
   html[data-theme="liquid"] body .app-list:not(.format-list),
   html[data-theme="liquid"] body .config-list{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px;
+  }
+  /* tab themes: only the active panel shows (the accordion flex
+     rule above must not resurrect hidden tab sections) */
+  html[data-theme="aurora"] body[data-active-tab="home"] .grid>section.card[data-tab-panel]:not([data-tab-panel="home"]),
+  html[data-theme="aurora"] body[data-active-tab="servers"] .grid>section.card[data-tab-panel]:not([data-tab-panel="servers"]),
+  html[data-theme="aurora"] body[data-active-tab="apps"] .grid>section.card[data-tab-panel]:not([data-tab-panel="apps"]),
+  html[data-theme="liquid"] body[data-active-tab="home"] .grid>section.card[data-tab-panel]:not([data-tab-panel="home"]),
+  html[data-theme="liquid"] body[data-active-tab="servers"] .grid>section.card[data-tab-panel]:not([data-tab-panel="servers"]),
+  html[data-theme="liquid"] body[data-active-tab="apps"] .grid>section.card[data-tab-panel]:not([data-tab-panel="apps"]){
+    display:none;
   }
   /* tab themes: account card only on the home tab */
   html[data-theme="aurora"] body[data-active-tab="servers"] .grid>section.card.hero[data-tab-panel],
@@ -712,7 +797,7 @@ html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
   /* Indigo: wrap the horizontal cards into a grid, no side scroll */
   html[data-theme="orbit"] body .config-list,
   html[data-theme="orbit"] body .app-list:not(.format-list){
-    display:grid;overflow:visible;scroll-snap-type:none;
+    display:grid;grid-auto-rows:1fr;overflow:visible;scroll-snap-type:none;
   }
   html[data-theme="orbit"] body .config-list{
     grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
@@ -726,7 +811,7 @@ html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
     flex:none;width:auto;min-width:0;
   }
   html[data-theme="orbit"] body .format-list{
-    grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
   }
   html[data-theme="orbit"] body .app-list .app-item{
     padding-inline:12px;gap:8px;
@@ -740,6 +825,11 @@ html[data-theme="orbit"] .app-list .app-icon{width:44px; height:44px}
 @media (min-width:1280px){
   html[data-theme="neon"] body .shell{
     width:960px;margin-inline-start:calc(50% - 378px);margin-inline-end:auto;
+  }
+  /* Header content follows the offset shell edges, not the centre. */
+  html[data-theme="neon"] body .topbar{
+    padding-inline-start:calc(50% - 378px);
+    padding-inline-end:calc(50% - 582px);
   }
 }
 /* closed Sage sheets must not paint their (expanded) accordion body */
@@ -3008,7 +3098,16 @@ var PG_ASSETS = {
     canvas.setAttribute("aria-label", t("chartLabel"));
     var dpr = window.devicePixelRatio || 1;
     var width = canvas.clientWidth || canvas.parentElement.clientWidth || 320;
+    /* Desktop: draw at the height the balanced account card gives
+       the chart (instead of stretching a fixed 180px bitmap). */
     var height = 180;
+    if (window.innerWidth >= 960 && canvas.parentElement) {
+      var wrapStyle = getComputedStyle(canvas.parentElement);
+      var wrapPad = (parseFloat(wrapStyle.paddingTop) || 0) +
+        (parseFloat(wrapStyle.paddingBottom) || 0);
+      height = Math.max(180,
+        (canvas.parentElement.clientHeight || 0) - wrapPad);
+    }
     canvas.width = width * dpr; canvas.height = height * dpr;
     canvas.style.height = height + "px";
     var ctx = canvas.getContext("2d");
