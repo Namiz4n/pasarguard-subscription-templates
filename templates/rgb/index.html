@@ -2211,7 +2211,13 @@ var PG_ASSETS = {
     if (interval !== null && interval > 0) state.updateInterval = interval;
     /* --- extra user fields the panel may provide --- */
     var note = pick(u, ["note", "notes", "comment", "description", "remark"]);
-    if (note !== undefined) state.note = String(note).trim();
+    if (note !== undefined) {
+      var nextNote = String(note).trim();
+      /* The panel may strip the per-user note from /info even though
+         Jinja embedded it in the page. An empty/whitespace refresh
+         value must never erase that embedded note. */
+      if (nextNote) state.note = nextNote;
+    }
     if (Object.prototype.hasOwnProperty.call(u, "hwid_limit") ||
         Object.prototype.hasOwnProperty.call(u, "hwidLimit")) {
       var hwidRaw = ("hwid_limit" in u) ? u.hwid_limit : u.hwidLimit;
